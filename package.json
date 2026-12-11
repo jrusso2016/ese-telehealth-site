@@ -1,0 +1,13 @@
+{
+  "name": "ese-telehealth-site",
+  "private": true,
+  "description": "esetelehealth.com: static site served by a Cloudflare Worker",
+  "scripts": {
+    "build": "python3 build.py",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.50.0"
+  }
+}

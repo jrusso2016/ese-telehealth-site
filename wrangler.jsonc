@@ -1,0 +1,14 @@
+{
+  // Cloudflare Worker that serves the static site in ./site (no server code).
+  // The Worker name must match the name in the Cloudflare dashboard.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ese-telehealth",
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "workers_dev": true,
+  "preview_urls": true
+}

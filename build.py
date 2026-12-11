@@ -1,0 +1,1153 @@
+#!/usr/bin/env python3
+"""Build the new esetelehealth.com (static site, served by a Cloudflare Worker).
+
+John picked Look 1 (Schoolhouse) on Dec 11 2026. LIVE_LOOK below decides which look is
+built into site/. The other looks stay in this file so a later redesign is a one-line change.
+
+
+Writes site/ (what Cloudflare Pages serves):
+  index.html          chooser with the three looks side by side
+  look-1/ look-2/ look-3/   seven pages each (home, care, schools, businesses,
+                      get started, support & pay, FAQ)
+
+Every word and number comes from the live esetelehealth.com (read Dec 11 2026)
+or project facts John confirmed. Change wording in CONTENT below, then run:
+  python3 build.py
+"""
+import html
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "source"
+OUT = ROOT / "site"
+
+E = html.escape
+
+# ---------------------------------------------------------------- content
+# Links are the live ones from esetelehealth.com so a test click goes somewhere real.
+L = {
+    "portal": "https://eseschoolsga.prognocis.com/prognocis/esenetworksllcClinicIndex.html",
+    "sick": "https://form.jotform.com/251674174157158",          # individual medical visit
+    "employee": "https://form.jotform.com/210425363088150",      # Door Controls USA employees
+    "therapy": "https://esementalhealth.com/newpatient/",
+    "otherforms": "https://form.jotform.com/260145631396154",
+    "supportform": "https://form.jotform.com/233515703436049",
+    "spanish": "https://form.jotform.com/202304981977160",
+    "quickpay": "https://form.jotform.com/242533066757057",
+    "demo": "https://meetings.hubspot.com/bcoty",
+    "video": "https://www.youtube.com/watch?v=bL561EdvqCg",
+    "schoolvideo": "https://www.youtube.com/watch?v=ACyzZp3I-cA",
+    "mh": "https://www.esementalhealth.com",
+}
+PHONE = "866-687-5534"          # top bar: questions and support
+PHONE_VISIT = "877-755-2212"    # visit questions, 8 AM to 5 PM Eastern; also the Support page
+FAX = "855-674-1837"
+EMAIL = "info@esetelehealth.com"
+TAGLINE = "Simple, affordable, accessible telehealth in Georgia."
+
+STEPS = [
+    ("Fill out our form", "Complete our online forms to consent for treatment. Spanish forms are available."),
+    ("Get a call in under 10 minutes", "Our team reaches out to schedule your visit. We can typically see patients within 2 hours of that first call."),
+    ("Attend your telehealth visit", "Meet one of our professionals by video for a diagnosis and a treatment plan."),
+    ("Receive your treatment plan", "Rest easy knowing your prescription goes to the local pharmacy of your choice."),
+]
+
+SERVICES = [
+    ("steth", "Family Practice", "Feeling a bit under the weather? A U.S. board-certified nurse practitioner will see you 1-on-1 and prescribe medication as needed.", "care.html#acute"),
+    ("leaf", "Wellness & Prevention", "Stay healthy with routine, proactive health and wellness checkups.", "care.html#family"),
+    ("chat", "Mental Health", "Life can sometimes feel out of control. Get help by talking to someone from wherever you're most comfortable.", L["mh"]),
+]
+
+TREATS = ["Rashes", "Flu", "Strep throat", "Seasonal allergies", "Fever, aches and pains", "Unexpected weight loss or gain", "Minor injuries"]
+
+PRICES = [
+    ("$65", "First visit", "Flat rate for new patients."),
+    ("$45", "Every visit after", "Flat rate, no surprises."),
+    ("Copay", "With private insurance", "Pay your copay and ESE Telehealth bills your insurance. Anything insurance doesn't pay is billed to you."),
+]
+
+QUOTES = [
+    ("ESE Telehealth has made a significant difference in the overall wellbeing of our students and employees. The ease of access has been a tremendous resource for our community.",
+     "Kristie L. Brooks, Ed.D.", "Superintendent, Chattahoochee County School District"),
+    ("We have implemented this type of solution and have seen tremendous results. Telehealth allows for confidential sessions with qualified counselors without the need to leave campus.",
+     "Otho B. Tucker, Ph.D.", "CEO, Lake Oconee Academy"),
+    ("The ESE team is professional on every level, conscientious and very responsive to our needs. They are the best in the area of customer service, and it is my pleasure to recommend ESE Networks without reservation.",
+     "Regina F. Smith", "Rural Health Network Development Director"),
+]
+
+NEWS = [
+    ("School telehealth", "Lake Oconee Academy's Partnership with ESE Telehealth Sees Positive Results", "January 21, 2022", "https://esetelehealth.com/lake-oconee-academys-partnership-with-ese-telehealth-sees-positive-results/"),
+    ("School telehealth", "8 Ways School-Based Telemedicine Helps Kids", "October 20, 2021", "https://esetelehealth.com/8-ways-school-based-telemedicine-helps-kids/"),
+    ("School telehealth", "Dooly County High School Uses Telehealth to Maximize Time Students Spend in School", "September 16, 2021", "https://esetelehealth.com/dooly-county-high-school-uses-telehealth-to-maximize-time-students-spend-in-school/"),
+    ("Telehealth for business", "The Ultimate Guide to Using Telehealth in Georgia", "September 13, 2021", "https://esetelehealth.com/ultimate-guide-to-using-telehealth-in-georgia/"),
+]
+
+SCHOOL_FEATURES = [
+    ("kit", "Cutting-edge equipment", "An all-in-one unit with remote health monitoring devices: heart rate, blood pressure and oxygen level monitors, otoscope, stethoscope and more."),
+    ("glove", "White-glove installation", "ESE Telehealth provides all equipment, installs it, trains your staff and gives 24/7 tech support after delivery."),
+    ("video", "Virtual visits", "Secure two-way video and remote health monitoring give your school live access to a nurse practitioner."),
+    ("file", "Electronic health record", "Student health records are created electronically and move with the student through grade levels or to other participating districts."),
+    ("bell", "Electronic notifications", "Parents are notified when their child is treated, about prescriptions and about follow-ups, and can speak with a nurse after school hours."),
+]
+
+PERIPHERALS = ["Otoscope", "Dermascope", "Stethoscope", "Blood pressure monitor", "Scales", "Thermometer", "Pulse oximeter"]
+
+BIZ_FEATURES = [
+    ("piggy", "Healthcare savings", "Reduce healthcare costs for employers and employees. No insurance claims. No deductibles."),
+    ("chart", "Increased productivity", "Fewer trips to the doctor and fewer sick days, with healthier, more productive employees."),
+    ("puzzle", "Flexible plans", "Unlike other telehealth providers, ESE Telehealth builds a custom plan to fit your unique needs."),
+    ("kit", "Onsite support", "We install peripherals onsite to help diagnose patients more thoroughly, and give your team the tech support to manage them."),
+    ("bell", "Electronic notifications", "Patients are notified when a visit is scheduled, about prescriptions and about follow-ups, and can speak with a nurse after work hours."),
+]
+
+FAQ_GENERAL = [
+    ("What is telehealth?", "Telehealth uses computer technology, software, medical cameras and telecommunications so providers can evaluate, diagnose, examine and treat patients remotely."),
+    ("Why is telehealth used?", "Work schedules, living in a rural area and lack of transportation make it hard to get medical care. Telehealth removes those roadblocks and cuts travel to appointments, so patients get care faster. It is also inexpensive, fast and flexible."),
+    ("How do I enroll in ESE Telehealth?", "Choose Patient Portal at the top of the page to sign up. Follow the instructions to enroll and sign the consent forms."),
+    ("Who actually sees the patient?", "Board-certified nurse practitioners, supervised by physicians and governed by state medical board approved protocols. When a situation requires it, one of our medical doctors can be available."),
+    ("How much does it cost?", "Two options: a flat rate of $65 for new patients and $45 after that, or give us your private insurance, pay your copay, and ESE Telehealth bills the insurance. Anything insurance doesn't pay is billed to the patient."),
+    ("Can I pay with a Health Savings Account?", "Not directly yet; we are working with several private payors to set this up. In most cases, once the claim is paid in full, your HSA can reimburse you for the visit."),
+    ("What will I need for my virtual visit?", "A web camera, a microphone and internet access. You can also join from a phone or tablet."),
+    ("Are medical records needed at the time of the visit?", "Yes. Your medical history, including previous illnesses and current medications, must be given to the provider at the time of the visit. If another provider referred you, we send them a copy of the visit record."),
+    ("If I have a question about a visit, who do I call?", f"Call ESE Telehealth at {PHONE_VISIT}, 8 AM to 5 PM Eastern. Nurse practitioners work on a rotation and can't be reached directly, but the nurse practitioner on rotation can pull up the case note and go over the diagnosis with you."),
+    ("Is the video visit recorded?", "No. The State Medical Board doesn't require it. In a school, a nurse or assistant is with the patient for the whole visit."),
+    ("Can the provider prescribe medication?", "Yes. Providers can't prescribe controlled substances or dangerous drugs based only on an electronic visit."),
+    ("How do I update my medical history?", "Update it online as often as needed, including new medications, allergies and diagnoses, just as you would for any doctor's office."),
+    ("How are medical records kept secure?", "Our electronic medical record software is HIPAA compliant and password protected at all times. Only HIPAA-certified people with access can open records."),
+    ("How is telehealth better than going to the office?", "You can be seen right away instead of driving to an office without an appointment. You aren't exposed to other illnesses or spreading your own. In many cases it also costs less."),
+    ("Is an annual in-person exam required?", "Your telehealth provider must make diligent efforts to have you examined in person by a Georgia-licensed physician, PA or APRN at least once a year. We recommend every patient follow up with their primary care physician and any specialists as medically necessary."),
+    ("How is follow-up care handled?", "If you aren't feeling better within a few days, we recommend a follow-up visit with the nurse practitioner or your primary care physician."),
+]
+
+FAQ_SCHOOL = [
+    ("Who decides if a student needs a telehealth visit?", "The school nurse or medical assistant does a brief triage to see if the student qualifies for a visit under ESE and school approved protocols."),
+    ("How will I know if my child is seen at school?", "Before any visit, the school nurse contacts the parent or legal guardian for verbal consent. The patient portal is open 24/7 to review the diagnosis and the full case note."),
+    ("Can a parent be there for the visit?", "Yes. The nurse notifies you first, and you choose: pick your child up and see your primary care physician, join the telehealth visit, or let the nurse go ahead without you."),
+    ("Are prescriptions given at school?", "No. Prescriptions go to the local pharmacy in your child's profile, ready for pickup."),
+    ("Does a student need an appointment?", "No. The school nurse is available during school hours and our nurse practitioners can be reached almost immediately."),
+    ("Can a parent bring a sick student to school to be seen?", "That is up to each school district. Where the district allows it, ESE Telehealth will see them."),
+    ("What are peripherals, and how are they used?", "Peripherals are medical devices in participating schools: " + ", ".join(p.lower() for p in PERIPHERALS) + ". Over video, the nurse practitioner guides the school nurse or assistant in using them to examine the student, just like in a doctor's office."),
+]
+
+# ---------------------------------------------------------------- icons
+ICON = {
+    "steth": '<path d="M6 3v6a5 5 0 0 0 10 0V3"/><path d="M11 14v2a5 5 0 0 0 10 0v-3"/><circle cx="21" cy="11" r="2"/>',
+    "leaf": '<path d="M5 21c0-9 6-15 16-16-1 10-7 16-16 16Z"/><path d="M5 21 14 12"/>',
+    "chat": '<path d="M4 5h16v11H9l-5 4Z"/><path d="M8 10h8M8 13h5"/>',
+    "kit": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M12 11v5M9.5 13.5h5"/>',
+    "glove": '<path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+    "video": '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/>',
+    "file": '<path d="M6 2h9l5 5v15H6Z"/><path d="M14 2v6h6M9 13h8M9 17h6"/>',
+    "bell": '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4Z"/><path d="M10 21h4"/>',
+    "piggy": '<path d="M4 11a7 6 0 0 1 13-3h3v4l-2 1v3h-3v2h-3v-2H9v2H6v-3a6 6 0 0 1-2-4Z"/><circle cx="15" cy="10" r=".6"/>',
+    "chart": '<path d="M3 21h18"/><rect x="5" y="12" width="3" height="7"/><rect x="10.5" y="8" width="3" height="11"/><rect x="16" y="4" width="3" height="15"/>',
+    "puzzle": '<path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4Z"/>',
+    "phone": '<path d="M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z"/>',
+    "shield": '<path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7Z"/>',
+    "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+    "card": '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+    "school": '<path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M10 21v-5h4v5M12 5V2l3 1"/>',
+    "brief": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>',
+    "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    "fax": '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><path d="M7 14h10v7H7Z"/>',
+    "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    "play": '<path d="M8 5v14l11-7Z"/>',
+    "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+    "menu": '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    "user": '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    "pill": '<rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="m9 9 6 6"/>',
+}
+
+
+def icon(name, cls="ic"):
+    return (f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON[name]}</svg>')
+
+
+def ext(url):
+    return url.startswith("http")
+
+
+def a(url, text, cls="", ico=None):
+    t = ' target="_blank" rel="noopener"' if ext(url) else ""
+    c = f' class="{cls}"' if cls else ""
+    i = icon(ico) if ico else ""
+    return f'<a href="{E(url)}"{c}{t}>{E(text)}{i}</a>'
+
+
+def tel(n):
+    return "tel:+1" + n.replace("-", "")
+
+
+# ---------------------------------------------------------------- looks
+LOOKS = {
+    1: {
+        "name": "Schoolhouse",
+        "blurb": "Sister site to the ESE Mental Health mockup: soft ice blue, sunny yellow highlights, rounded cards and chunky buttons. Feels friendly for parents and students.",
+        "fonts": "family=Outfit:wght@500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700",
+        "logo": "logo.png",
+        "hero": "illustration",
+    },
+    2: {
+        "name": "Clinic Clean",
+        "blurb": "Crisp white and navy with a teal accent, a real photo up front and tidy, thin-lined cards. Reads like a modern medical practice.",
+        "fonts": "family=Plus+Jakarta+Sans:wght@400;500;600;700;800",
+        "logo": "logo.png",
+        "hero": "photo",
+    },
+    3: {
+        "name": "Georgia Bold",
+        "blurb": "Deep navy and warm cream with a serif headline and big numbers. Confident and editorial, stands out from other telehealth sites.",
+        "fonts": "family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700",
+        "logo": "logo-white.png",
+        "hero": "bold",
+    },
+    # Round 2 (Dec 11): John asked for three more, closer to Look 1.
+    4: {
+        "label": "1A",
+        "name": "Schoolhouse Sunny",
+        "blurb": "Look 1 warmed up: cream background, sunny yellow buttons and peach accents. The most cheerful of the set.",
+        "fonts": "family=Outfit:wght@500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700",
+        "logo": "logo.png",
+        "hero": "illustration",
+        "family": 1,
+        "svg": {"#dfecf8": "#fdecc8", "#eef5fb": "#fff8ec", "#c9def3": "#f3d9a4", "#3a6fb5": "#e58a6a", "#e58a6a": "#3a6fb5"},
+    },
+    5: {
+        "label": "1B",
+        "name": "Schoolhouse Fresh",
+        "blurb": "Look 1 in a fresh wellness green with blue and yellow touches. Calm and healthy, still friendly for families.",
+        "fonts": "family=Outfit:wght@500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700",
+        "logo": "logo.png",
+        "hero": "illustration",
+        "family": 1,
+        "svg": {"#3a6fb5": "#3f8f70", "#1f4f8f": "#2c6b52", "#dfecf8": "#dcefe5", "#eef5fb": "#eef7f2", "#c9def3": "#bfe0cf", "#4f9d7e": "#3a6fb5", "#e2f2ea": "#dfecf8"},
+    },
+    6: {
+        "label": "1C",
+        "name": "Schoolhouse Photo",
+        "blurb": "Look 1's colors and rounded cards, with a real photo in the hero and floating info cards. Friendly, but more grown-up.",
+        "fonts": "family=Outfit:wght@500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700",
+        "logo": "logo.png",
+        "hero": "photo-round",
+        "family": 1,
+    },
+}
+
+for _n, _lk in LOOKS.items():
+    _lk.setdefault("label", str(_n))
+    _lk.setdefault("family", _n)
+
+
+def fam(look):
+    return LOOKS[look]["family"]
+
+BASE_CSS = """
+*{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:clip}body{margin:0;-webkit-font-smoothing:antialiased;line-height:1.6}
+img{max-width:100%;display:block}a{color:inherit}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:-999px;top:8px;padding:8px 14px;z-index:100;background:#000;color:#fff}.skip:focus{left:12px}
+.ic{width:1.15em;height:1.15em;flex:0 0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font-weight:700;text-decoration:none;min-height:46px;padding:0 1.25em;transition:.15s;cursor:pointer;border:0;font-size:1rem;white-space:nowrap}
+.btn .ic{width:18px;height:18px}
+.preview-flag{position:fixed;right:12px;bottom:12px;z-index:200;background:#111;color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 12px;border-radius:999px;text-decoration:none;opacity:.85}
+.preview-flag:hover{opacity:1}
+nav.main ul{list-style:none;margin:0;padding:0;display:flex;gap:2px}
+nav.main a{display:block;text-decoration:none;padding:.55em .85em;font-weight:600;font-size:.96rem}
+.menu-btn{display:none;width:46px;height:46px;border:0;align-items:center;justify-content:center;cursor:pointer;background:transparent;color:inherit}
+.menu-btn .ic{width:24px;height:24px}
+@media (max-width:1020px){.menu-btn{display:inline-flex}nav.main{position:absolute;left:16px;right:16px;top:calc(100% + 6px);display:none;z-index:60}nav.main.open{display:block}nav.main ul{flex-direction:column;padding:10px}nav.main a{padding:.85em 1em;font-size:1.05rem}.hdr-actions .btn-ghost{display:none}}
+.grid{display:grid;gap:22px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:900px){.g3,.g4{grid-template-columns:1fr 1fr}}@media (max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr}}
+details summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";font-size:1.5em;line-height:1;font-weight:400;transition:.2s}
+details[open] summary::after{transform:rotate(45deg)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+@media (max-width:900px){.split{grid-template-columns:1fr;gap:32px}}
+.ticks{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ticks li{display:flex;gap:10px;align-items:flex-start}
+.ticks li::before{content:"";flex:0 0 20px;height:20px;margin-top:3px;border-radius:50%;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12'/%3E%3C/svg%3E");mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm-1.6 17.2-5-5 1.8-1.8 3.2 3.2 6.8-6.8 1.8 1.8Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.cols2{columns:2;column-gap:40px}@media (max-width:640px){.cols2{columns:1}}
+.cols2 li{break-inside:avoid;margin-bottom:10px}
+"""
+
+CSS = {
+1: """
+:root{--ice:#eef5fb;--ice2:#dfecf8;--sky:#c9def3;--blue:#3a6fb5;--blued:#1f4f8f;--ink:#152238;--ink2:#4b5b72;--sun:#f5b942;--sunsoft:#fdf1d8;--leaf:#4f9d7e;--leafsoft:#e2f2ea;--peach:#f6dccd;--d:"Outfit",system-ui,sans-serif;--b:"DM Sans",system-ui,sans-serif}
+body{font-family:var(--b);color:var(--ink);background:var(--ice)}
+h1,h2,h3,h4{font-family:var(--d);margin:0;line-height:1.1;letter-spacing:-.015em}
+h2{font-size:clamp(1.9rem,3.6vw,2.8rem);font-weight:700}h3{font-size:1.25rem;font-weight:700}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:8px}
+.btn{font-family:var(--d);border-radius:14px}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 6px 0 var(--blued)}.btn-primary:hover{transform:translateY(2px);box-shadow:0 4px 0 var(--blued)}
+.btn-ghost{background:#fff;color:var(--ink);box-shadow:0 6px 0 var(--sky)}.btn-ghost:hover{transform:translateY(2px);box-shadow:0 4px 0 var(--sky)}
+.hdr-actions .btn{box-shadow:none;min-height:42px}.hdr-actions .btn-ghost{background:var(--ice)}.hdr-actions .btn-primary:hover{transform:none;background:var(--blued)}
+.chip{display:inline-flex;align-items:center;gap:.5em;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blued);background:#fff;padding:.45em .9em;border-radius:999px}
+.chip::before{content:"";width:8px;height:8px;border-radius:3px;background:var(--sun);transform:rotate(45deg)}
+.topline{background:var(--blued);color:#dbe8f7;font-size:.9rem}.topline .wrap{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:40px;flex-wrap:wrap}
+.topline a{color:#fff;font-weight:700;text-decoration:none}
+header.site{position:sticky;top:0;z-index:50;padding:12px 0}
+.bar{position:relative;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-radius:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 20px;box-shadow:0 10px 30px -18px rgba(21,34,56,.35)}
+.brand img{height:46px;width:auto}
+nav.main a{color:var(--ink2);border-radius:12px}nav.main a:hover,nav.main a[aria-current]{background:var(--ice);color:var(--blued)}
+nav.main{background:#fff;border-radius:20px}@media (min-width:1021px){nav.main{background:none}}
+.hdr-actions{display:flex;gap:8px;align-items:center}
+.menu-btn{background:var(--ice);border-radius:12px}
+section{padding:80px 0}
+.hero{padding:30px 0 70px}
+.hero .split{grid-template-columns:1.05fr 1fr}
+.hero h1{font-size:clamp(2.5rem,5.4vw,4.3rem);font-weight:800;margin:18px 0 18px}
+.hero h1 .u{background:linear-gradient(transparent 62%,var(--sunsoft) 62%,var(--sunsoft) 92%,transparent 92%)}
+.hero p.lead{font-size:1.15rem;color:var(--ink2);max-width:46ch;margin:0}
+.ctas{display:flex;gap:16px;flex-wrap:wrap;margin-top:30px}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}.badges span{display:inline-flex;gap:8px;align-items:center;background:#fff;border-radius:12px;padding:8px 12px;font-weight:600;font-size:.92rem;color:var(--blued)}
+.badges .ic{color:var(--leaf)}
+.hero-art svg{width:100%;height:auto}
+.sec-head{max-width:640px;margin-bottom:40px}.sec-head p{color:var(--ink2);font-size:1.08rem;margin:.7em 0 0}.sec-head h2{margin-top:14px}
+.center{text-align:center;margin-inline:auto}
+.panel{background:#fff;border-radius:32px;padding:48px;box-shadow:0 30px 60px -40px rgba(21,34,56,.35)}
+@media (max-width:640px){.panel{padding:26px;border-radius:24px}}
+.steps{counter-reset:s}.step{background:var(--ice);border-radius:22px;padding:26px;position:relative}
+.step .n{font-family:var(--d);font-weight:800;font-size:1.1rem;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--blue);color:#fff;margin-bottom:16px;box-shadow:0 4px 0 var(--blued)}
+.step:nth-child(2) .n{background:var(--sun);color:var(--ink);box-shadow:0 4px 0 #c98f1f}.step:nth-child(3) .n{background:var(--leaf);box-shadow:0 4px 0 #357a5f}.step:nth-child(4) .n{background:#e58a6a;box-shadow:0 4px 0 #b9603f}
+.step p{color:var(--ink2);margin:.5em 0 0}
+.card{background:#fff;border-radius:24px;padding:30px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 40px -32px rgba(21,34,56,.4)}
+.card p{color:var(--ink2);margin:0;flex:1}
+.card .tile{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--ice2);color:var(--blued)}
+.card .tile .ic{width:28px;height:28px}
+.card:nth-child(3n+2) .tile{background:var(--sunsoft);color:#9a6a0a}.card:nth-child(3n) .tile{background:var(--leafsoft);color:#2f6e55}
+.more{font-weight:700;color:var(--blued);text-decoration:none;display:inline-flex;gap:6px;align-items:center}.more:hover{text-decoration:underline}
+.prices .price{background:#fff;border-radius:24px;padding:30px;text-align:center}
+.price b{display:block;font-family:var(--d);font-size:3rem;line-height:1;color:var(--blued)}
+.price h3{margin:12px 0 6px}.price p{margin:0;color:var(--ink2)}
+.price.hl{background:var(--blue);color:#fff}.price.hl b,.price.hl p{color:#fff}
+.band{background:var(--blued);color:#fff;border-radius:32px;padding:56px;position:relative;overflow:hidden}
+.band::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.07)}
+.band p{color:#dbe8f7}.band .btn-ghost{box-shadow:0 6px 0 #0f3566}
+@media (max-width:640px){.band{padding:30px;border-radius:24px}}
+.quote{background:#fff;border-radius:24px;padding:30px;margin:0;display:flex;flex-direction:column;gap:18px}
+.quote blockquote{margin:0;font-size:1.05rem}.quote figcaption{font-size:.92rem;color:var(--ink2)}.quote figcaption b{display:block;color:var(--ink);font-family:var(--d)}
+.quote:nth-child(2){background:var(--blue);color:#fff}.quote:nth-child(2) figcaption,.quote:nth-child(2) figcaption b{color:#fff}
+.quote::before{content:"\\201C";font-family:var(--d);font-size:3.5rem;line-height:.6;color:var(--sun)}
+.faq details{background:#fff;border-radius:16px;padding:18px 22px;margin-bottom:10px}.faq summary{font-weight:700;font-family:var(--d);font-size:1.05rem}
+.faq details p{margin:.8em 0 0;color:var(--ink2)}
+.news{background:#fff;border-radius:22px;padding:24px;text-decoration:none;display:flex;flex-direction:column;gap:10px}.news:hover{box-shadow:0 0 0 2px var(--sky)}
+.news small{font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--leaf);font-size:.72rem}.news h3{font-size:1.08rem}.news span{color:var(--ink2);font-size:.9rem;margin-top:auto}
+.es{background:var(--sunsoft);border-radius:28px;padding:34px 40px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.es h2{font-size:1.7rem}.es p{margin:.3em 0 0;color:var(--ink2)}
+.page-hero{padding:40px 0 30px}.page-hero h1{font-size:clamp(2.2rem,4.6vw,3.6rem);margin:16px 0 14px}.page-hero p{font-size:1.15rem;color:var(--ink2);max-width:60ch;margin:0}
+.choice{background:#fff;border-radius:24px;padding:30px;display:flex;flex-direction:column;gap:12px;border:2px solid transparent;text-decoration:none}.choice:hover{border-color:var(--blue)}
+.choice .tile{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:var(--ice2);color:var(--blued)}.choice .tile .ic{width:30px;height:30px}
+.choice p{margin:0;color:var(--ink2);flex:1}
+.contact-card{background:#fff;border-radius:22px;padding:24px;display:flex;gap:16px;align-items:center;text-decoration:none}.contact-card .tile{width:50px;height:50px;border-radius:14px;background:var(--ice2);color:var(--blued);display:grid;place-items:center}
+.contact-card small{display:block;color:var(--ink2)}.contact-card b{font-family:var(--d);font-size:1.15rem}
+.pill-list{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:0}.pill-list li{background:#fff;border-radius:999px;padding:8px 16px;font-weight:600}
+.ticks li::before{background:var(--leaf)}
+footer.site{background:var(--ink);color:#c7d3e3;padding:64px 0 28px;margin-top:40px}
+footer.site h4{color:#fff;font-size:1rem;margin-bottom:12px}footer.site a{color:#c7d3e3;text-decoration:none}footer.site a:hover{color:#fff}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}@media (max-width:800px){.foot-grid{grid-template-columns:1fr 1fr}}
+.foot-grid ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.foot-logo{background:#fff;border-radius:14px;padding:10px 14px;display:inline-block}.foot-logo img{height:40px}
+.legal{border-top:1px solid #2a3a55;margin-top:40px;padding-top:20px;font-size:.88rem}
+.video-tile{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:12px 18px 12px 12px;text-decoration:none;font-weight:700;color:var(--blued);width:max-content;max-width:100%}
+.video-tile i{width:44px;height:44px;border-radius:12px;background:var(--sun);display:grid;place-items:center;color:var(--ink)}
+""",
+2: """
+:root{--navy:#0b2545;--ink:#13243b;--ink2:#51627a;--line:#dfe6ef;--soft:#f4f7fb;--blue:#1d5fbf;--teal:#0e8a7e;--tealsoft:#e3f4f1;--d:"Plus Jakarta Sans",system-ui,sans-serif}
+body{font-family:var(--d);color:var(--ink);background:#fff}
+h1,h2,h3,h4{margin:0;line-height:1.15;letter-spacing:-.02em;color:var(--navy)}
+h2{font-size:clamp(1.8rem,3.2vw,2.5rem);font-weight:800}h3{font-size:1.15rem;font-weight:700}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.btn{border-radius:10px}
+.btn-primary{background:var(--teal);color:#fff}.btn-primary:hover{background:#0a6f65}
+.btn-ghost{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--line)}.btn-ghost:hover{box-shadow:inset 0 0 0 1.5px var(--navy)}
+.chip{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}
+.topline{background:var(--soft);color:var(--ink2);font-size:.88rem;border-bottom:1px solid var(--line)}.topline .wrap{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:38px;flex-wrap:wrap}
+.topline a{color:var(--navy);font-weight:700;text-decoration:none}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
+.bar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px}
+.brand img{height:50px;width:auto}
+nav.main a{color:var(--ink);border-radius:8px}nav.main a:hover{color:var(--teal)}nav.main a[aria-current]{color:var(--teal);box-shadow:inset 0 -2px 0 var(--teal);border-radius:0}
+@media (max-width:1020px){nav.main{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 40px -20px rgba(11,37,69,.3)}nav.main a[aria-current]{box-shadow:none}}
+.hdr-actions{display:flex;gap:10px;align-items:center}
+section{padding:84px 0}
+.hero{padding:0;background:linear-gradient(180deg,var(--soft),#fff)}
+.hero .split{grid-template-columns:1fr 1.05fr;gap:48px;min-height:560px}
+.hero-copy{padding:56px 0}
+.hero h1{font-size:clamp(2.4rem,4.8vw,3.9rem);font-weight:800;margin:14px 0 18px}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero p.lead{font-size:1.15rem;color:var(--ink2);max-width:48ch;margin:0}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.badges{display:flex;gap:22px;flex-wrap:wrap;margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
+.badges span{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:.93rem;color:var(--ink)}.badges .ic{color:var(--teal)}
+.hero-photo{position:relative;align-self:stretch;margin-right:calc((100vw - min(1180px,100vw - 40px)) / -2)}
+.hero-photo img{width:100%;height:100%;object-fit:cover;border-radius:28px 0 0 28px;min-height:420px}
+.float-card{position:absolute;left:-28px;bottom:40px;background:#fff;border-radius:16px;padding:16px 20px;box-shadow:0 24px 48px -20px rgba(11,37,69,.45);display:flex;gap:14px;align-items:center;max-width:300px}
+.float-card i{width:44px;height:44px;border-radius:12px;background:var(--tealsoft);color:var(--teal);display:grid;place-items:center}.float-card b{display:block;color:var(--navy)}.float-card small{color:var(--ink2)}
+@media (max-width:900px){.hero-photo{margin-right:0}.hero-photo img{border-radius:20px;min-height:300px}.float-card{left:16px;bottom:16px}.hero-copy{padding:40px 0 0}}
+.stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0}
+.stats .grid{gap:0}.stat{padding:30px 24px;border-left:1px solid var(--line)}.stat:first-child{border-left:0}
+.stat b{display:block;font-size:2rem;font-weight:800;color:var(--navy);line-height:1.1}.stat span{color:var(--ink2);font-size:.95rem}
+@media (max-width:900px){.stat:nth-child(3){border-left:0}.stat{border-top:1px solid var(--line)}}
+.sec-head{max-width:640px;margin-bottom:44px}.sec-head p{color:var(--ink2);font-size:1.06rem;margin:.6em 0 0}.sec-head h2{margin-top:8px}
+.center{text-align:center;margin-inline:auto}
+.panel{background:var(--soft);border-radius:20px;padding:48px}@media (max-width:640px){.panel{padding:24px}}
+.steps{position:relative}.step{padding:26px 22px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.step .n{font-weight:800;font-size:.85rem;color:var(--teal);letter-spacing:.08em;margin-bottom:22px;display:flex;align-items:center;gap:10px}
+.step .n::after{content:"";flex:1;height:1px;background:var(--line)}
+.step p{color:var(--ink2);margin:.5em 0 0;font-size:.97rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:12px;transition:.15s}
+.card:hover{border-color:var(--teal);box-shadow:0 18px 40px -28px rgba(11,37,69,.35)}
+.card p{color:var(--ink2);margin:0;flex:1}
+.card .tile{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--tealsoft);color:var(--teal)}.card .tile .ic{width:24px;height:24px}
+.more{font-weight:700;color:var(--teal);text-decoration:none;display:inline-flex;gap:6px;align-items:center}.more:hover{text-decoration:underline}
+.prices .price{border:1px solid var(--line);border-radius:14px;padding:28px;background:#fff}
+.price b{display:block;font-size:2.6rem;font-weight:800;color:var(--navy);line-height:1}
+.price h3{margin:12px 0 6px;font-size:1rem;color:var(--teal);text-transform:uppercase;letter-spacing:.05em}.price p{margin:0;color:var(--ink2)}
+.price.hl{border:2px solid var(--teal)}
+.band{background:var(--navy);color:#fff;border-radius:20px;padding:56px;display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center}
+.band h2{color:#fff}.band p{color:#c4d2e6}.band .btn-ghost{box-shadow:none}
+@media (max-width:800px){.band{grid-template-columns:1fr;padding:30px}}
+.quote{border:1px solid var(--line);border-radius:14px;padding:28px;margin:0;display:flex;flex-direction:column;gap:18px;background:#fff}
+.quote blockquote{margin:0;font-size:1.02rem;color:var(--ink)}.quote figcaption{font-size:.9rem;color:var(--ink2);border-top:1px solid var(--line);padding-top:14px}.quote figcaption b{display:block;color:var(--navy)}
+.quote::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--teal)}
+.faq details{border-bottom:1px solid var(--line);padding:20px 4px}.faq summary{font-weight:700;color:var(--navy);font-size:1.04rem}.faq summary::after{color:var(--teal)}
+.faq details p{margin:.7em 0 0;color:var(--ink2)}
+.news{border:1px solid var(--line);border-radius:14px;padding:22px;text-decoration:none;display:flex;flex-direction:column;gap:10px}.news:hover{border-color:var(--teal)}
+.news small{font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);font-size:.72rem}.news h3{font-size:1.02rem}.news span{color:var(--ink2);font-size:.88rem;margin-top:auto}
+.es{border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:12px;padding:28px 34px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.es h2{font-size:1.5rem}.es p{margin:.3em 0 0;color:var(--ink2)}
+.page-hero{padding:56px 0 46px;background:var(--soft);border-bottom:1px solid var(--line)}.page-hero h1{font-size:clamp(2.1rem,4.2vw,3.2rem);margin:10px 0 12px}.page-hero p{font-size:1.12rem;color:var(--ink2);max-width:62ch;margin:0}
+.choice{border:1px solid var(--line);border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:12px;text-decoration:none;background:#fff}.choice:hover{border-color:var(--teal);box-shadow:0 18px 40px -28px rgba(11,37,69,.35)}
+.choice .tile{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:var(--tealsoft);color:var(--teal)}.choice .tile .ic{width:26px;height:26px}
+.choice p{margin:0;color:var(--ink2);flex:1}
+.contact-card{border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;gap:16px;align-items:center;text-decoration:none}.contact-card .tile{width:46px;height:46px;border-radius:12px;background:var(--tealsoft);color:var(--teal);display:grid;place-items:center}
+.contact-card small{display:block;color:var(--ink2)}.contact-card b{font-size:1.1rem;color:var(--navy)}
+.pill-list{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}.pill-list li{border:1px solid var(--line);border-radius:8px;padding:7px 14px;font-weight:600;background:#fff}
+.ticks li::before{background:var(--teal)}
+footer.site{background:var(--navy);color:#b8c7dc;padding:64px 0 28px;margin-top:40px}
+footer.site h4{color:#fff;font-size:.95rem;margin-bottom:12px}footer.site a{color:#b8c7dc;text-decoration:none}footer.site a:hover{color:#fff}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}@media (max-width:800px){.foot-grid{grid-template-columns:1fr 1fr}}
+.foot-grid ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.foot-logo{background:#fff;border-radius:10px;padding:8px 12px;display:inline-block}.foot-logo img{height:40px}
+.legal{border-top:1px solid #23406a;margin-top:40px;padding-top:20px;font-size:.86rem}
+.video-tile{display:inline-flex;align-items:center;gap:12px;text-decoration:none;font-weight:700;color:var(--navy)}
+.video-tile i{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:var(--teal)}
+.alt{background:var(--soft)}
+""",
+3: """
+:root{--navy:#0b1f3a;--navy2:#132d52;--cream:#fbf6ec;--cream2:#f3ead8;--ink:#1a2233;--ink2:#56607a;--sun:#f5b942;--sund:#d69a1f;--coral:#e8775a;--sky:#9ec5ff;--d:"Fraunces",Georgia,serif;--b:"Inter",system-ui,sans-serif}
+body{font-family:var(--b);color:var(--ink);background:var(--cream)}
+h1,h2,h3,h4{font-family:var(--d);margin:0;line-height:1.05;letter-spacing:-.01em;font-weight:600}
+h2{font-size:clamp(2rem,4vw,3.2rem)}h3{font-size:1.35rem}
+h2 em,h1 em{font-style:italic;color:var(--sund)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.btn{border-radius:999px;font-family:var(--b)}
+.btn-primary{background:var(--sun);color:var(--navy)}.btn-primary:hover{background:#ffc95c}
+.btn-ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}.btn-ghost:hover{background:rgba(255,255,255,.08)}
+.chip{display:inline-flex;gap:10px;align-items:center;font-size:.8rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--sund)}
+.chip::before{content:"";width:28px;height:2px;background:currentColor}
+.topline{background:#07162b;color:#9fb2cf;font-size:.86rem}.topline .wrap{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:38px;flex-wrap:wrap}
+.topline a{color:var(--sun);font-weight:600;text-decoration:none}
+header.site{position:sticky;top:0;z-index:50;background:var(--navy);color:#fff}
+.bar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:78px}
+.brand img{height:48px;width:auto}
+nav.main a{color:#d5e0f0}nav.main a:hover{color:#fff}nav.main a[aria-current]{color:var(--sun)}
+@media (max-width:1020px){nav.main{background:var(--navy2);border-radius:16px;box-shadow:0 20px 40px -10px rgba(0,0,0,.5)}}
+.hdr-actions{display:flex;gap:10px;align-items:center}.hdr-actions .btn{min-height:42px}
+section{padding:96px 0}
+.hero{background:var(--navy);color:#fff;padding:56px 0 0;position:relative;overflow:hidden}
+.hero .split{grid-template-columns:1.15fr .85fr;align-items:end}
+.hero h1{font-size:clamp(2.8rem,6.4vw,5.6rem);margin:20px 0 22px}
+.hero p.lead{font-size:1.18rem;color:#c3d1e6;max-width:48ch;margin:0}
+.hero .chip{color:var(--sun)}
+.ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+.badges{display:flex;gap:26px;flex-wrap:wrap;margin:44px 0 0;padding:22px 0 56px;border-top:1px solid #23406a}
+.badges span{display:inline-flex;gap:8px;align-items:center;font-size:.92rem;color:#c3d1e6}.badges .ic{color:var(--sun)}
+.hero-art{position:relative;align-self:end;z-index:1}
+.hero-art .frame{border-radius:240px 240px 0 0;overflow:hidden;aspect-ratio:4/5;background:var(--navy2);border:10px solid var(--navy2);border-bottom:0}
+.hero-art .frame img{width:100%;height:100%;object-fit:cover;object-position:58% center;filter:saturate(.9)}
+.hero-art .sticker{position:absolute;left:-36px;top:60px;width:132px;height:132px;border-radius:50%;background:var(--sun);color:var(--navy);display:grid;place-items:center;text-align:center;font-family:var(--d);font-weight:700;line-height:1.05;font-size:1.05rem;transform:rotate(-10deg);padding:14px}
+.hero-art .sticker b{display:block;font-size:2.1rem}
+.pulse{position:absolute;left:0;right:0;bottom:-2px;height:56px;z-index:0;color:var(--sun);opacity:.9;pointer-events:none}
+@media (max-width:900px){.hero-art{max-width:380px;margin:0 auto}.hero-art .sticker{left:-10px}}
+.sec-head{max-width:700px;margin-bottom:48px}.sec-head p{color:var(--ink2);font-size:1.1rem;margin:.8em 0 0}.sec-head h2{margin-top:16px}
+.center{text-align:center;margin-inline:auto}.center .chip{justify-content:center}
+.panel{background:#fff;border-radius:6px;padding:52px;box-shadow:0 1px 0 var(--cream2)}@media (max-width:640px){.panel{padding:26px}}
+.steps{gap:0}.step{padding:8px 28px 8px 0;border-right:1px solid var(--cream2);margin-right:28px}.step:last-child{border-right:0;margin-right:0}
+@media (max-width:900px){.step{border-right:0;margin-right:0;border-top:1px solid var(--cream2);padding:24px 0}}
+.step .n{font-family:var(--d);font-size:4.2rem;font-weight:700;line-height:1;color:var(--sun);margin-bottom:12px}
+.step p{color:var(--ink2);margin:.5em 0 0}
+.card{background:#fff;padding:34px;display:flex;flex-direction:column;gap:14px;border-top:4px solid var(--navy);border-radius:2px}
+.card:nth-child(3n+2){border-top-color:var(--sun)}.card:nth-child(3n){border-top-color:var(--coral)}
+.card p{color:var(--ink2);margin:0;flex:1}
+.card .tile{color:var(--navy)}.card .tile .ic{width:34px;height:34px}
+.more{font-weight:600;color:var(--navy);text-decoration:none;display:inline-flex;gap:8px;align-items:center;border-bottom:2px solid var(--sun);padding-bottom:2px;width:max-content}
+.dark{background:var(--navy);color:#fff}.dark .more{color:#fff}.dark .card h3{color:var(--navy)}.dark h2,.dark h3{color:#fff}.dark .sec-head p{color:#c3d1e6}
+.prices .price{border:1px solid #23406a;padding:34px;border-radius:4px}
+.price b{display:block;font-family:var(--d);font-size:4rem;line-height:1;color:var(--sun)}
+.price h3{margin:14px 0 6px}.price p{margin:0;color:#c3d1e6}
+.price.hl{background:var(--navy2)}
+.band{background:var(--sun);color:var(--navy);padding:64px;display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:center;border-radius:4px}
+.band p{color:#3d3420}.band .btn-primary{background:var(--navy);color:#fff}.band .btn-primary:hover{background:var(--navy2)}
+@media (max-width:800px){.band{grid-template-columns:1fr;padding:32px}}
+.quote{margin:0;display:flex;flex-direction:column;gap:22px;padding:8px 0}
+.quote blockquote{margin:0;font-family:var(--d);font-size:1.4rem;line-height:1.35;font-weight:500}
+.quote figcaption{font-size:.92rem;color:var(--ink2)}.quote figcaption b{display:block;color:var(--ink)}
+.quote::before{content:"\\201C";font-family:var(--d);font-size:5rem;line-height:.5;color:var(--sun);height:30px}
+.faq details{border-top:1px solid var(--cream2);padding:22px 0}.faq details:last-child{border-bottom:1px solid var(--cream2)}
+.faq summary{font-family:var(--d);font-size:1.25rem;font-weight:600}.faq summary::after{color:var(--sund)}
+.faq details p{margin:.8em 0 0;color:var(--ink2);max-width:70ch}
+.news{text-decoration:none;display:flex;flex-direction:column;gap:10px;border-top:2px solid var(--navy);padding-top:18px}.news:hover h3{text-decoration:underline;text-decoration-color:var(--sun)}
+.news small{font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--sund);font-size:.72rem}.news h3{font-size:1.25rem}.news span{color:var(--ink2);font-size:.88rem;margin-top:auto}
+.es{background:var(--navy2);color:#fff;padding:40px 44px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;border-radius:4px}
+.es h2{font-size:2rem;color:#fff}.es p{margin:.3em 0 0;color:#c3d1e6}
+.page-hero{background:var(--navy);color:#fff;padding:70px 0 64px}.page-hero .chip{color:var(--sun)}.page-hero h1{font-size:clamp(2.4rem,5vw,4.2rem);margin:16px 0 16px}.page-hero p{font-size:1.15rem;color:#c3d1e6;max-width:60ch;margin:0}
+.choice{background:#fff;padding:32px;display:flex;flex-direction:column;gap:12px;text-decoration:none;border-top:4px solid var(--navy);border-radius:2px;transition:.15s}.choice:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px rgba(11,31,58,.5)}
+.choice:nth-child(2){border-top-color:var(--sun)}.choice:nth-child(3){border-top-color:var(--coral)}
+.choice .tile{color:var(--navy)}.choice .tile .ic{width:36px;height:36px}
+.choice p{margin:0;color:var(--ink2);flex:1}
+.contact-card{background:#fff;padding:24px;display:flex;gap:16px;align-items:center;text-decoration:none;border-radius:2px;border-left:4px solid var(--sun)}.contact-card .tile{color:var(--navy)}.contact-card .tile .ic{width:30px;height:30px}
+.contact-card small{display:block;color:var(--ink2)}.contact-card b{font-family:var(--d);font-size:1.3rem}
+.pill-list{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:0}.pill-list li{border:1.5px solid var(--navy);border-radius:999px;padding:7px 16px;font-weight:500}
+.ticks li::before{background:var(--sund)}
+footer.site{background:#07162b;color:#9fb2cf;padding:72px 0 28px}
+footer.site h4{color:#fff;font-family:var(--b);font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;margin-bottom:14px}footer.site a{color:#c3d1e6;text-decoration:none}footer.site a:hover{color:var(--sun)}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}@media (max-width:800px){.foot-grid{grid-template-columns:1fr 1fr}}
+.foot-grid ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.foot-logo img{height:52px}
+.legal{border-top:1px solid #1d3355;margin-top:44px;padding-top:20px;font-size:.86rem}
+.video-tile{display:inline-flex;align-items:center;gap:12px;text-decoration:none;font-weight:600;color:inherit}
+.video-tile i{width:46px;height:46px;border-radius:50%;background:var(--sun);display:grid;place-items:center;color:var(--navy)}
+.white{background:#fff}
+""",
+}
+
+TAIL_CSS = """
+.foot-logo img,.brand img{width:auto}
+@media (max-width:900px){.hero .split{grid-template-columns:1fr;min-height:0}.hero-art{max-width:520px}}
+@media (max-width:640px){.btn{white-space:normal;text-align:center;padding-block:.6em}.topline{font-size:.8rem}.topline .wrap{flex-wrap:nowrap}.hero-art .sticker{left:4px}.topline .q{display:none}.topline .wrap{justify-content:space-between}.hdr-actions .btn-primary{padding:0 1em}section{padding:56px 0}}
+"""
+
+CSS[4] = CSS[1] + """
+:root{--ice:#fff8ec;--ice2:#fdecc8;--sky:#f3d9a4;--sunsoft:#fde3b0}
+body{background:var(--ice)}
+.topline{background:var(--ink)}
+.btn-primary{background:var(--sun);color:var(--ink);box-shadow:0 6px 0 #c98f1f}.btn-primary:hover{box-shadow:0 4px 0 #c98f1f}
+.hdr-actions .btn-primary:hover{background:#ffc95c}
+.chip::before{background:#e58a6a}
+.card .tile{background:#fdecc8;color:#9a6a0a}.card:nth-child(3n+2) .tile{background:var(--peach);color:#9b4a2c}
+.price.hl{background:var(--sun);color:var(--ink)}.price.hl b,.price.hl p{color:var(--ink)}
+.band{background:#e58a6a}.band p{color:#fff3ec}.band .btn-ghost{box-shadow:0 6px 0 #b9603f}.band .btn-primary{background:#fff;box-shadow:0 6px 0 #b9603f}
+.quote:nth-child(2){background:var(--sun);color:var(--ink)}.quote:nth-child(2) figcaption,.quote:nth-child(2) figcaption b{color:var(--ink)}.quote:nth-child(2)::before{color:#fff}
+.es{background:#fff}
+.step{background:#fff}.panel .step{background:var(--ice)}
+footer.site{background:#2a2118;color:#e9dccb}footer.site a{color:#e9dccb}.legal{border-color:#4a3c2c}
+.video-tile i{background:#e58a6a;color:#fff}
+"""
+CSS[5] = CSS[1] + """
+:root{--blue:#3f8f70;--blued:#2c6b52;--ice:#eef7f2;--ice2:#dcefe5;--sky:#bfe0cf;--leaf:#3a6fb5;--leafsoft:#dfecf8}
+.step .n{box-shadow:0 4px 0 var(--blued)}.step:nth-child(3) .n{background:#3a6fb5;box-shadow:0 4px 0 #1f4f8f}
+.card:nth-child(3n) .tile{background:#dfecf8;color:#1f4f8f}
+.news small{color:#3a6fb5}
+footer.site{background:#123a2d;color:#cfe5da}footer.site a{color:#cfe5da}.legal{border-color:#24533f}
+.ticks li::before{background:var(--blue)}
+"""
+CSS[6] = CSS[1] + """
+.hero{padding:24px 0 80px}
+.hero-photo{position:relative}
+.hero-photo .blob{border-radius:44% 56% 52% 48% / 46% 44% 56% 54%;overflow:hidden;aspect-ratio:1/1;box-shadow:0 30px 60px -30px rgba(21,34,56,.45);border:10px solid #fff}
+.hero-photo .blob img{width:100%;height:100%;object-fit:cover;object-position:62% center}
+.hero-photo .dot{position:absolute;right:4%;top:-2%;width:90px;height:90px;border-radius:50%;background:var(--sun);z-index:-1}
+.hero-photo .dot2{position:absolute;left:-4%;bottom:6%;width:60px;height:60px;border-radius:18px;background:var(--leaf);transform:rotate(18deg);z-index:-1}
+.fcard{position:absolute;background:#fff;border-radius:18px;padding:12px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 18px 36px -18px rgba(21,34,56,.45);font-family:var(--d)}
+.fcard i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center}
+.fcard b{display:block;font-size:1rem}.fcard small{color:var(--ink2);font-family:var(--b)}
+.fcard.a{left:-6%;top:12%}.fcard.a i{background:var(--sunsoft);color:#9a6a0a}
+.fcard.b{right:-4%;bottom:10%}.fcard.b i{background:var(--leafsoft);color:#2f6e55}
+@media (max-width:900px){.hero-photo{max-width:440px;margin:0 auto}.fcard.a{left:0}.fcard.b{right:0}}
+.steps .step{background:#fff;border:2px solid var(--ice2)}
+.quote:nth-child(2){background:#fff;color:var(--ink)}.quote:nth-child(2) figcaption{color:var(--ink2)}.quote:nth-child(2) figcaption b{color:var(--ink)}
+.quote{border:2px solid var(--ice2)}
+"""
+
+NAV = [("index.html", "Home"), ("care.html", "Our Care"), ("schools.html", "For Schools"),
+       ("business.html", "For Businesses"), ("faq.html", "FAQ"), ("support.html", "Support & Pay")]
+
+
+# ---------------------------------------------------------------- shared pieces
+def header(look, cur):
+    lk = LOOKS[look]
+    items = "".join(
+        f'<li><a href="{h}"{" aria-current=page" if h == cur else ""}>{t}</a></li>' for h, t in NAV)
+    return f"""<a class="skip" href="#main">Skip to content</a>
+<div class="topline"><div class="wrap"><span><span class="q">Questions? Need support? </span>Call us at <a href="{tel(PHONE)}">{PHONE}</a></span><a href="{L['spanish']}" target="_blank" rel="noopener"><span class="q">Completar formularios </span>en español</a></div></div>
+<header class="site"><div class="wrap bar">
+<a class="brand" href="index.html"><img src="assets/{lk['logo']}" alt="ESE Telehealth home" width="800" height="382"></a>
+<nav class="main" id="nav" aria-label="Main"><ul>{items}</ul></nav>
+<div class="hdr-actions">{a(L['portal'], 'Patient Portal', 'btn btn-ghost')}<a class="btn btn-primary" href="start.html">Get Started</a>
+<button class="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Menu" onclick="var n=document.getElementById('nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">{icon('menu')}</button></div>
+</div></header>"""
+
+
+def footer(look):
+    lk = LOOKS[look]
+    return f"""<footer class="site"><div class="wrap">
+<div class="foot-grid">
+<div><span class="foot-logo"><img src="assets/{lk['logo']}" alt="ESE Telehealth" width="800" height="382"></span><p style="margin:16px 0 0;max-width:30ch">{TAGLINE}</p><p style="margin:10px 0 0">Ray City, Georgia</p></div>
+<div><h4>Patients</h4><ul><li><a href="start.html">Get Started</a></li><li>{a(L['portal'], 'Patient Portal')}</li><li>{a(L['quickpay'], 'Quick Pay')}</li><li>{a(L['spanish'], 'Formularios en español')}</li><li><a href="faq.html">FAQ</a></li></ul></div>
+<div><h4>Partners</h4><ul><li><a href="schools.html">Telehealth for Schools</a></li><li><a href="business.html">Telehealth for Businesses</a></li><li>{a(L['mh'], 'ESE Mental Health')}</li></ul></div>
+<div><h4>Contact</h4><ul><li><a href="{tel(PHONE)}">{PHONE}</a></li><li><a href="{tel(PHONE_VISIT)}">{PHONE_VISIT}</a></li><li>Fax {FAX}</li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul></div>
+</div>
+<div class="legal">© 2026 ESE Telehealth. All rights reserved. If you think you're having a medical emergency, call 911.</div>
+</div></footer>
+"""
+
+
+# ---------------------------------------------------------------- search & AI
+LIVE_LOOK = 1                       # Schoolhouse, picked by John Dec 11 2026
+SITE_URL = "https://www.esetelehealth.com"
+# True while the site is only on the staging Worker: tells search engines and AI crawlers to stay
+# away (meta tag, X-Robots-Tag header, robots.txt). Set to False at launch and rebuild.
+STAGING = True
+
+PAGE_PATHS = {"index.html": "/", "care.html": "/care", "schools.html": "/schools", "business.html": "/business",
+              "start.html": "/start", "support.html": "/support", "faq.html": "/faq"}
+
+ORG = {
+    "@context": "https://schema.org",
+    "@type": "MedicalOrganization",
+    "@id": SITE_URL + "/#org",
+    "name": "ESE Telehealth",
+    "url": SITE_URL + "/",
+    "logo": SITE_URL + "/assets/logo.png",
+    "image": SITE_URL + "/assets/hero.jpg",
+    "description": "Virtual healthcare in Georgia: video visits with board-certified nurse practitioners, supervised by physicians, for acute care, family medicine, and wellness, plus telehealth programs for schools and businesses.",
+    "slogan": TAGLINE,
+    "telephone": "+1-" + PHONE,
+    "faxNumber": "+1-" + FAX,
+    "email": EMAIL,
+    "address": {"@type": "PostalAddress", "addressLocality": "Ray City", "addressRegion": "GA", "addressCountry": "US"},
+    "areaServed": {"@type": "State", "name": "Georgia"},
+    "availableLanguage": ["English", "Spanish"],
+    "medicalSpecialty": ["PrimaryCare"],
+    "isAcceptedPaymentMethod": "Private health insurance, or a flat rate of $65 for a new patient visit and $45 for later visits",
+    "contactPoint": [
+        {"@type": "ContactPoint", "telephone": "+1-" + PHONE, "contactType": "customer service", "areaServed": "US-GA", "availableLanguage": ["English", "Spanish"]},
+        {"@type": "ContactPoint", "telephone": "+1-" + PHONE_VISIT, "contactType": "technical support", "areaServed": "US-GA"},
+    ],
+    "sameAs": [L["mh"]],
+}
+
+
+def jsonld(obj):
+    import json
+    return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+
+
+def faq_ld(items):
+    return {"@context": "https://schema.org", "@type": "FAQPage",
+            "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in items]}
+
+
+def page(look, cur, title, desc, body):
+    lk = LOOKS[look]
+    url = SITE_URL + PAGE_PATHS.get(cur, "/")
+    ld = [ORG]
+    if cur == "faq.html":
+        ld.append(faq_ld(FAQ_GENERAL + FAQ_SCHOOL))
+    elif cur == "schools.html":
+        ld.append(faq_ld(FAQ_SCHOOL))
+    if cur != "index.html":
+        ld.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE_URL + "/"},
+            {"@type": "ListItem", "position": 2, "name": title.split(" | ")[0], "item": url}]})
+    robots = '<meta name="robots" content="noindex, nofollow">\n' if STAGING else ""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{E(title)}</title>
+<meta name="description" content="{E(desc)}">
+{robots}<link rel="canonical" href="{url}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ESE Telehealth">
+<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">
+<meta property="og:url" content="{url}"><meta property="og:image" content="{SITE_URL}/assets/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f4f8f">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?{lk['fonts']}&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+{''.join(jsonld(x) for x in ld)}
+</head>
+<body>
+{header(look, cur)}
+<main id="main">
+{body}
+</main>
+{footer(look)}
+</body>
+</html>
+"""
+
+
+def sec_head(chip, title, text="", center=False):
+    c = " center" if center else ""
+    p = f"<p>{text}</p>" if text else ""
+    return f'<div class="sec-head{c}"><span class="chip">{chip}</span><h2>{title}</h2>{p}</div>'
+
+
+def steps_html():
+    return '<div class="grid g4 steps">' + "".join(
+        f'<div class="step"><div class="n">{"0" if False else ""}{i}</div><h3>{E(t)}</h3><p>{E(d)}</p></div>'
+        for i, (t, d) in enumerate(STEPS, 1)) + "</div>"
+
+
+def cards(items, cols="g3"):
+    out = []
+    for it in items:
+        ico, t, d = it[0], it[1], it[2]
+        link = it[3] if len(it) > 3 else None
+        more = ""
+        if link:
+            label = "Visit ESE Mental Health" if ext(link) else "Learn more"
+            more = a(link, label, "more", "arrow")
+        out.append(f'<div class="card"><span class="tile">{icon(ico)}</span><h3>{E(t)}</h3><p>{E(d)}</p>{more}</div>')
+    return f'<div class="grid {cols}">' + "".join(out) + "</div>"
+
+
+def prices_html():
+    return '<div class="grid g3 prices">' + "".join(
+        f'<div class="price{" hl" if i == 0 else ""}"><b>{E(n)}</b><h3>{E(t)}</h3><p>{E(d)}</p></div>'
+        for i, (n, t, d) in enumerate(PRICES)) + "</div>"
+
+
+def quotes_html():
+    return '<div class="grid g3">' + "".join(
+        f'<figure class="quote"><blockquote>{E(q)}</blockquote><figcaption><b>{E(n)}</b>{E(r)}</figcaption></figure>'
+        for q, n, r in QUOTES) + "</div>"
+
+
+def news_html():
+    return '<div class="grid g4">' + "".join(
+        f'<a class="news" href="{u}" target="_blank" rel="noopener"><small>{E(c)}</small><h3>{E(t)}</h3><span>{E(d)}</span></a>'
+        for c, t, d, u in NEWS) + "</div>"
+
+
+def faq_html(items, open_first=False):
+    return '<div class="faq">' + "".join(
+        f'<details{" open" if open_first and i == 0 else ""}><summary>{E(q)}</summary><p>{E(ans)}</p></details>'
+        for i, (q, ans) in enumerate(items)) + "</div>"
+
+
+def es_band():
+    return f"""<section style="padding-top:0"><div class="wrap"><div class="es">
+<div><h2>¿Prefiere español?</h2><p>Complete los formularios en español y nuestro equipo lo llamará.</p></div>
+{a(L['spanish'], 'Completar formularios en español', 'btn btn-primary', 'arrow')}
+</div></div></section>"""
+
+
+def cta_band(title, text, primary, secondary=None):
+    sec = a(secondary[0], secondary[1], "btn btn-ghost") if secondary else ""
+    p_href, p_text = primary
+    prim = a(p_href, p_text, "btn btn-primary", "arrow") if ext(p_href) else f'<a class="btn btn-primary" href="{p_href}">{E(p_text)}{icon("arrow")}</a>'
+    return f"""<section><div class="wrap"><div class="band">
+<div><h2>{title}</h2><p style="font-size:1.1rem;margin:.6em 0 0">{text}</p></div>
+<div class="ctas" style="margin-top:0">{prim}{sec}</div>
+</div></div></section>"""
+
+
+def video_tile(url, text):
+    return f'<a class="video-tile" href="{url}" target="_blank" rel="noopener"><i>{icon("play")}</i>{E(text)}</a>'
+
+
+# ---------------------------------------------------------------- heroes
+def hero_illustration():
+    # school + video-visit window + pulse line, in the Mental Health mockup's palette
+    return """<svg viewBox="0 0 560 470" role="img" aria-label="A school with a video visit window showing a nurse practitioner">
+<ellipse cx="300" cy="250" rx="260" ry="210" fill="#dfecf8"/>
+<circle cx="470" cy="80" r="34" fill="#fdf1d8"/><circle cx="470" cy="80" r="18" fill="#f5b942"/>
+<path d="M40 410h480" stroke="#c9def3" stroke-width="6" stroke-linecap="round"/>
+<g><rect x="70" y="230" width="210" height="180" rx="10" fill="#fff"/><path d="M55 240 175 160l120 80" fill="none" stroke="#1f4f8f" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="150" y="330" width="50" height="80" rx="6" fill="#3a6fb5"/><rect x="95" y="265" width="42" height="40" rx="6" fill="#c9def3"/><rect x="213" y="265" width="42" height="40" rx="6" fill="#c9def3"/>
+<path d="M175 160v-38" stroke="#1f4f8f" stroke-width="5"/><path d="M175 122h34l-8 10 8 10h-34z" fill="#f5b942"/></g>
+<g transform="translate(285 110)"><rect width="230" height="170" rx="20" fill="#3a6fb5"/><rect x="12" y="12" width="206" height="120" rx="12" fill="#eef5fb"/>
+<circle cx="115" cy="58" r="24" fill="#f6dccd"/><path d="M91 50c0-18 48-18 48 0-6-8-42-8-48 0z" fill="#152238"/><path d="M70 132c4-30 22-42 45-42s41 12 45 42z" fill="#fff"/><path d="M100 96c0 20 30 20 30 0" fill="none" stroke="#4f9d7e" stroke-width="4" stroke-linecap="round"/><circle cx="130" cy="112" r="5" fill="#4f9d7e"/>
+<circle cx="90" cy="151" r="9" fill="#e58a6a"/><circle cx="115" cy="151" r="9" fill="#fff"/><circle cx="140" cy="151" r="9" fill="#fff"/></g>
+<path d="M300 330h50l14-30 20 60 16-46 12 16h60" fill="none" stroke="#4f9d7e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(402 300)"><rect width="110" height="50" rx="14" fill="#fff"/><circle cx="24" cy="25" r="11" fill="#e2f2ea"/><path d="m19 25 4 4 7-8" stroke="#4f9d7e" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="44" y="16" width="52" height="7" rx="3.5" fill="#c9def3"/><rect x="44" y="29" width="34" height="7" rx="3.5" fill="#dfecf8"/></g>
+<g transform="translate(36 40)"><rect width="134" height="56" rx="16" fill="#fff"/><circle cx="28" cy="28" r="14" fill="#fdf1d8"/><path d="M28 20v9l6 4" stroke="#9a6a0a" stroke-width="3" fill="none" stroke-linecap="round"/><text x="52" y="25" font-family="Outfit,sans-serif" font-weight="700" font-size="13" fill="#152238">Call back</text><text x="52" y="42" font-family="DM Sans,sans-serif" font-size="12" fill="#4b5b72">under 10 min</text></g>
+</svg>"""
+
+
+def hero(look):
+    kind = LOOKS[look]["hero"]
+    badges = f'<div class="badges"><span>{icon("shield")}100% HIPAA compliant</span><span>{icon("clock")}Seen within about 2 hours</span><span>{icon("card")}Insurance or flat rate</span></div>'
+    lead = "Skip the trip to the doctor's office. See a board-certified nurse practitioner by video from your phone, tablet or computer, for everyday illness, checkups and more."
+    ctas = f'<div class="ctas"><a class="btn btn-primary" href="start.html">Get Started{icon("arrow")}</a>{a(L["spanish"], "Formularios en español", "btn btn-ghost")}</div>'
+    if kind == "illustration":
+        art = hero_illustration()
+        for a_, b_ in LOOKS[look].get("svg", {}).items():
+            art = art.replace(a_, b_)
+        return f"""<section class="hero"><div class="wrap split">
+<div><span class="chip">Virtual healthcare in Georgia</span><h1>Feel better, faster, <span class="u">from anywhere.</span></h1><p class="lead">{lead}</p>{ctas}{badges}</div>
+<div class="hero-art">{art}</div>
+</div></section>"""
+    if kind == "photo-round":
+        return f"""<section class="hero"><div class="wrap split">
+<div><span class="chip">Simple, affordable, accessible</span><h1>Skip the waiting room. <span class="u">Feel better faster.</span></h1><p class="lead">{lead}</p>{ctas}{badges}</div>
+<div class="hero-photo"><span class="dot"></span><span class="dot2"></span><div class="blob"><img src="assets/hero.jpg" alt="A student joining a video visit on a laptop" width="1200" height="807"></div>
+<div class="fcard a"><i>{icon("phone")}</i><span><b>We call you back</b><small>usually in under 10 minutes</small></span></div>
+<div class="fcard b"><i>{icon("steth")}</i><span><b>$65 first visit</b><small>then $45, or your copay</small></span></div></div>
+</div></section>"""
+    if kind == "photo":
+        return f"""<section class="hero"><div class="wrap split">
+<div class="hero-copy"><span class="chip">Simple, affordable, accessible</span><h1>Quality care, <em>on any device.</em></h1><p class="lead">{lead}</p>{ctas}{badges}</div>
+<div class="hero-photo"><img src="assets/hero.jpg" alt="A student joining a video visit on a laptop" width="1200" height="807">
+<div class="float-card"><i>{icon("phone")}</i><div><b>We call you back</b><small>usually in under 10 minutes</small></div></div></div>
+</div></section>
+<section class="stats"><div class="wrap grid g4">
+<div class="stat"><b>&lt; 10 min</b><span>to your first phone call</span></div>
+<div class="stat"><b>~2 hours</b><span>from that call to your visit</span></div>
+<div class="stat"><b>$45</b><span>flat rate after your first visit</span></div>
+<div class="stat"><b>100%</b><span>HIPAA compliant</span></div>
+</div></section>"""
+    return f"""<section class="hero"><div class="wrap split">
+<div style="padding-bottom:40px"><span class="chip">Telehealth for Georgia</span><h1>Feel better <em>without</em> the trip.</h1><p class="lead">{lead}</p>
+<div class="ctas"><a class="btn btn-primary" href="start.html">Get Started{icon("arrow")}</a>{video_tile(L['video'], 'Watch the 1-minute video')}</div>{badges}</div>
+<div class="hero-art"><div class="frame"><img src="assets/hero.jpg" alt="A student joining a video visit on a laptop" width="1200" height="807"></div><div class="sticker"><span><b>$45</b>visits after your first</span></div></div>
+</div>
+<svg class="pulse" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70h420l24-46 30 64 24-50 18 32h684" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+</section>"""
+
+
+# ---------------------------------------------------------------- pages
+def home(look):
+    dark = " dark" if look == 3 else ""
+    alt = ' class="alt"' if look == 2 else (' class="white"' if look == 3 else "")
+    how_wrap_open = '<div class="panel">' if fam(look) == 1 else ""
+    how_wrap_close = "</div>" if fam(look) == 1 else ""
+    body = hero(look)
+    body += f"""<section id="how"><div class="wrap">{how_wrap_open}
+{sec_head('How it works', 'Getting started is simple.', 'Easy access to quality healthcare in four steps.')}
+{steps_html()}
+<div class="ctas" style="margin-top:36px"><a class="btn btn-primary" href="start.html">Schedule your visit{icon('arrow')}</a>{video_tile(L['video'], 'Watch our 1-minute explainer')}</div>
+{how_wrap_close}</div></section>
+<section{alt}><div class="wrap">
+{sec_head('Our services', 'Care for everyday life.', 'From general medical issues and acute care to mental health and therapy, our certified team helps you from wherever you are most comfortable.')}
+{cards(SERVICES)}
+</div></section>
+<section class="pricing{dark}"><div class="wrap">
+{sec_head('Pricing', 'Simple, honest pricing.', 'Two ways to pay. Choose what works for you.')}
+{prices_html()}
+<p style="margin:22px 0 0">Have a bill? {a(L['quickpay'], 'Pay it online with Quick Pay', 'more', 'arrow')}</p>
+</div></section>
+{cta_band('Looking for ESE Telehealth for your school?', 'We put a nurse practitioner a video call away from your school nurse, with the equipment, training and support to run it.', ('schools.html', 'How we help schools'), (L['demo'], 'Request a demo'))}
+<section style="padding-top:0"><div class="wrap">
+{sec_head('From our partners', 'What schools say.', '', center=True)}
+{quotes_html()}
+</div></section>
+<section{alt}><div class="wrap">
+<div class="split" style="align-items:start">
+<div>{sec_head('Questions', 'Frequently asked questions.', 'Quick answers for patients and parents.')}<a class="btn btn-ghost" href="faq.html">See all questions</a></div>
+{faq_html(FAQ_GENERAL[3:7] + FAQ_SCHOOL[1:3], open_first=True)}
+</div></div></section>
+<section><div class="wrap">
+{sec_head('News & insights', 'From ESE Telehealth.')}
+{news_html()}
+</div></section>
+{es_band()}"""
+    return page(look, "index.html", "ESE Telehealth | Simple, affordable, accessible telehealth in Georgia",
+                "See a board-certified nurse practitioner by video from any device. Flat-rate or insurance. Serving families, schools and businesses across Georgia.", body)
+
+
+def page_hero(chip, title, text):
+    return f'<section class="page-hero"><div class="wrap"><span class="chip">{chip}</span><h1>{title}</h1><p>{text}</p></div></section>'
+
+
+def care(look):
+    alt = ' class="alt"' if look == 2 else (' class="white"' if look == 3 else "")
+    body = page_hero("Acute care & family medicine", "Care for what's bothering you today, and every day after.",
+                     "Have an issue you would normally run to the doctor's office for? Stay home and see our practitioners on your phone or laptop. No phone or laptop? We can take care of you with a simple phone call.")
+    body += f"""<section id="acute"><div class="wrap split" style="align-items:start">
+<div><span class="chip">Acute care</span><h2 style="margin:14px 0 16px">Fever, aches and pains?</h2>
+<p style="font-size:1.08rem">These are just a sample of the routine health problems we treat by telehealth. A U.S. board-certified nurse practitioner sees you 1-on-1 and prescribes medication as needed, sent to the local pharmacy of your choice.</p>
+<div class="ctas"><a class="btn btn-primary" href="start.html">Start a medical visit{icon('arrow')}</a></div></div>
+<div class="panel"><h3 style="margin-bottom:16px">What we treat</h3><ul class="ticks cols2">{''.join(f'<li>{E(t)}</li>' for t in TREATS)}</ul></div>
+</div></section>
+<section id="family"{alt}><div class="wrap">
+{sec_head('Family medicine', 'Every age, every stage.', 'Our practitioners take a whole-person approach to healthcare, with continuing care for all ages and genders. You get individual attention, from prevention to everyday illness.')}
+{cards([
+    ('leaf', 'Preventive care', 'Routine checkups to keep you healthy, not just get you well.'),
+    ('chart', 'Health-risk assessments', 'Understand your risks and what to watch for.'),
+    ('user', 'Healthy lifestyle counseling', 'Personalized guidance on staying healthy.'),
+])}
+</div></section>
+<section><div class="wrap split">
+<div><span class="chip">Mental health</span><h2 style="margin:14px 0 16px">Need someone to talk to?</h2>
+<p style="font-size:1.08rem">Life can sometimes feel out of control. If you are seeking therapy, or dealing with anxiety, depression or anger, our sister practice ESE Mental Health can help, from wherever you're most comfortable.</p>
+<div class="ctas">{a(L['therapy'], 'Start a therapy visit', 'btn btn-primary', 'arrow')}{a(L['mh'], 'Visit ESE Mental Health', 'btn btn-ghost')}</div></div>
+<div class="panel"><h3 style="margin-bottom:14px">What you need for a visit</h3><ul class="ticks"><li>A web camera</li><li>A microphone</li><li>Internet access</li><li>Or just your phone or tablet</li></ul></div>
+</div></section>
+{cta_band('Ready to schedule your appointment?', 'Fill out our form and we will call you, usually in under 10 minutes.', ('start.html', 'Get started now'))}
+{es_band()}"""
+    return page(look, "care.html", "Acute Care & Family Medicine | ESE Telehealth",
+                "Telehealth for flu, strep throat, rashes, allergies, minor injuries and more, plus preventive family medicine.", body)
+
+
+def schools(look):
+    alt = ' class="alt"' if look == 2 else (' class="white"' if look == 3 else "")
+    dark = ' class="dark"' if look == 3 else alt
+    body = page_hero("Telehealth for schools", "Improving accessibility and quality of care, without leaving school.",
+                     "Reduce time away from work and school for parents, students and staff with real-time virtual visits with medical professionals.")
+    body += f"""<section><div class="wrap split">
+<div><span class="chip">A turn-key program</span><h2 style="margin:14px 0 16px">Bridging the gap between K-12 campuses and accessible healthcare.</h2>
+<p>ESE Telehealth gives schools a true turn-key platform: we place the hardware and software in your schools and add the resources to run a safe, secure telehealth program.</p>
+<p>On-demand access to nurse practitioners eases the administrative load of student healthcare. Students get back to the classroom sooner and stay healthier, which supports learning and the school's funding. Parents get live notifications of visits and spend less time away from work.</p>
+<div class="ctas">{a(L['demo'], 'Request a demo', 'btn btn-primary', 'arrow')}<a class="btn btn-ghost" href="faq.html">Read the FAQ</a></div>
+<div style="margin-top:24px">{video_tile(L['schoolvideo'], 'Watch how it works in schools')}</div></div>
+<div class="panel"><h3 style="margin-bottom:6px">How a school visit works</h3>
+<ul class="ticks" style="margin-top:16px">
+<li>The school nurse or medical assistant does a brief triage under ESE and school approved protocols.</li>
+<li>The nurse contacts the parent or guardian for consent before any visit. Parents can pick up, join the visit, or let it go ahead.</li>
+<li>A nurse practitioner examines the student over video, guiding the nurse through the medical devices.</li>
+<li>Prescriptions go to the family's local pharmacy. The full case note is in the patient portal 24/7.</li></ul></div>
+</div></section>
+<section{dark}><div class="wrap">
+{sec_head('What schools get', 'Everything you need to run it.')}
+{cards(SCHOOL_FEATURES)}
+</div></section>
+<section><div class="wrap split" style="align-items:start">
+<div><span class="chip">Peripherals</span><h2 style="margin:14px 0 16px">Like a doctor's office, over video.</h2><p>Peripherals are medical devices in participating schools. The nurse practitioner guides the school nurse or assistant in using them to examine the student.</p></div>
+<ul class="pill-list" style="align-self:center">{''.join(f'<li>{E(p)}</li>' for p in PERIPHERALS)}</ul>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+{sec_head('From our partners', 'What schools say.', '', center=True)}
+{quotes_html()}
+</div></section>
+<section{alt}><div class="wrap split" style="align-items:start">
+<div>{sec_head('School FAQ', 'Questions from parents and staff.')}</div>
+{faq_html(FAQ_SCHOOL, open_first=True)}
+</div></section>
+{cta_band('Want to see a demo?', 'See how ESE Telehealth works in a school nurse\'s office.', (L['demo'], 'Request a demo'), ('start.html', 'Get started as a patient'))}"""
+    return page(look, "schools.html", "Telehealth for Schools | ESE Telehealth",
+                "Turn-key school telehealth for Georgia: equipment, white-glove installation, training, 24/7 tech support and live access to a nurse practitioner.", body)
+
+
+def business(look):
+    alt = ' class="alt"' if look == 2 else (' class="white"' if look == 3 else "")
+    body = page_hero("Telehealth for businesses", "Flexible options for your employees.",
+                     "ESE Telehealth specializes in benefits for small and mid-sized businesses. Offer employees the benefit of telehealth while reducing absenteeism and turnover.")
+    body += f"""<section><div class="wrap split">
+<div><span class="chip">Healthcare savings for you</span><h2 style="margin:14px 0 16px">Reduce absenteeism and give better care.</h2>
+<p style="font-size:1.08rem">With 24/7 access to board-certified doctors and nurse practitioners, your employees get the care they need any time, anywhere. That means fewer sick days, healthier employees, and savings for you and your team.</p>
+<div class="ctas">{a(L['demo'], 'Schedule a demo', 'btn btn-primary', 'arrow')}<a class="btn btn-ghost" href="start.html">Get started</a></div></div>
+<div class="panel"><h3 style="margin-bottom:14px">Why ESE Telehealth?</h3><ul class="ticks"><li>No insurance claims. No deductibles.</li><li>A custom plan built around your business</li><li>Equipment installed onsite, with tech support</li><li>A nurse to talk to after work hours</li></ul></div>
+</div></section>
+<section{alt}><div class="wrap">
+{sec_head('What you get', 'Built for small and mid-sized businesses.')}
+{cards(BIZ_FEATURES)}
+</div></section>
+{cta_band('Want to schedule a demo?', 'Tell us about your team and we will build a plan that fits.', (L['demo'], 'Schedule a demo'), ('faq.html', 'Read the FAQ'))}"""
+    return page(look, "business.html", "Telehealth for Businesses | ESE Telehealth",
+                "Telehealth benefits for small and mid-sized Georgia businesses: fewer sick days, no claims or deductibles, custom plans and onsite support.", body)
+
+
+def start(look):
+    body = page_hero("Get started", "How can we help you today?",
+                     f"Choose the option that fits. Questions? Call <a href=\"{tel(PHONE)}\" style=\"font-weight:700\">{PHONE}</a>.")
+    body += f"""<section><div class="wrap">
+<div class="grid g2">
+<a class="choice" href="{L['sick']}" target="_blank" rel="noopener"><span class="tile">{icon('steth')}</span><h3>I'm feeling sick</h3><p>I'm unwell and have health symptoms.</p><span class="more">Start a medical visit{icon('arrow')}</span></a>
+<a class="choice" href="{L['therapy']}" target="_blank" rel="noopener"><span class="tile">{icon('chat')}</span><h3>I'd like to talk to someone</h3><p>I'm seeking therapy, or dealing with anxiety, depression or anger. Through ESE Mental Health.</p><span class="more">Start a therapy visit{icon('arrow')}</span></a>
+<a class="choice" href="{L['employee']}" target="_blank" rel="noopener"><span class="tile">{icon('brief')}</span><h3>I work for Door Controls USA</h3><p>Employee registration for a medical visit.</p><span class="more">Start employee registration{icon('arrow')}</span></a>
+<a class="choice" href="{L['otherforms']}" target="_blank" rel="noopener"><span class="tile">{icon('file')}</span><h3>Other medical forms</h3><p>Forms our staff asked you to fill out.</p><span class="more">Open other forms{icon('arrow')}</span></a>
+</div>
+<div class="grid g2" style="margin-top:22px">
+<a class="contact-card" href="{L['portal']}" target="_blank" rel="noopener"><span class="tile">{icon('user')}</span><span><small>Already a patient?</small><b>Open the Patient Portal</b></span></a>
+<a class="contact-card" href="{L['spanish']}" target="_blank" rel="noopener"><span class="tile">{icon('globe')}</span><span><small>¿Prefiere español?</small><b>Formularios en español</b></span></a>
+</div>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+{sec_head('What happens next', 'After you send the form.')}
+{steps_html()}
+</div></section>"""
+    return page(look, "start.html", "Get Started | ESE Telehealth", "Start a medical visit, a therapy visit, or fill out other medical forms.", body)
+
+
+def support(look):
+    body = page_hero("Support & pay", "We're here to help, 24/7.",
+                     "Our tech support team is standing by 24/7 to make sure your telehealth visit goes smoothly. Contact us with any visit, IT, insurance or billing question.")
+    body += f"""<section><div class="wrap">
+<div class="grid g2">
+<a class="contact-card" href="{tel(PHONE_VISIT)}"><span class="tile">{icon('phone')}</span><span><small>Support, and questions about a visit (8 AM to 5 PM Eastern)</small><b>{PHONE_VISIT}</b></span></a>
+<a class="contact-card" href="{tel(PHONE)}"><span class="tile">{icon('phone')}</span><span><small>General questions</small><b>{PHONE}</b></span></a>
+<a class="contact-card" href="mailto:{EMAIL}"><span class="tile">{icon('mail')}</span><span><small>Email us</small><b>{EMAIL}</b></span></a>
+<div class="contact-card"><span class="tile">{icon('fax')}</span><span><small>Fax</small><b>{FAX}</b></span></div>
+</div>
+<div class="ctas">{a(L['supportform'], 'Submit a support request', 'btn btn-primary', 'arrow')}</div>
+</div></section>
+<section id="pay" style="padding-top:0"><div class="wrap"><div class="band">
+<div><h2>Quick Pay</h2><p style="font-size:1.1rem;margin:.6em 0 0">Pay your ESE Telehealth bill online in a couple of minutes. Questions about the form? Call {PHONE}.</p></div>
+<div class="ctas" style="margin-top:0">{a(L['quickpay'], 'Pay a bill', 'btn btn-primary', 'arrow')}</div>
+</div></div></section>
+<section style="padding-top:0"><div class="wrap split" style="align-items:start">
+<div>{sec_head('Billing', 'How payment works.')}</div>
+{faq_html([FAQ_GENERAL[4], FAQ_GENERAL[5], FAQ_GENERAL[8]], open_first=True)}
+</div></section>
+{es_band()}"""
+    return page(look, "support.html", "Support & Quick Pay | ESE Telehealth", "24/7 support by phone or email, and pay a bill online with Quick Pay.", body)
+
+
+def faq(look):
+    alt = ' class="alt"' if look == 2 else (' class="white"' if look == 3 else "")
+    body = page_hero("Frequently asked questions", "Questions? We have answers.",
+                     f"Can't find yours? Call <a href=\"{tel(PHONE)}\" style=\"font-weight:700\">{PHONE}</a> or email <a href=\"mailto:{EMAIL}\" style=\"font-weight:700\">{EMAIL}</a>.")
+    body += f"""<section><div class="wrap split" style="align-items:start">
+<div>{sec_head('General & individuals', 'Using ESE Telehealth.')}</div>
+{faq_html(FAQ_GENERAL, open_first=True)}
+</div></section>
+<section{alt}><div class="wrap split" style="align-items:start">
+<div>{sec_head('At school', 'For parents and school staff.')}<a class="btn btn-ghost" href="schools.html">Telehealth for schools</a></div>
+{faq_html(FAQ_SCHOOL)}
+</div></section>
+{cta_band('Ready to schedule your appointment?', 'Fill out our form and we will call you, usually in under 10 minutes.', ('start.html', 'Get started now'))}"""
+    return page(look, "faq.html", "FAQ | ESE Telehealth", "Answers about cost, visits, prescriptions, privacy and school telehealth.", body)
+
+
+PAGES = {"index.html": home, "care.html": care, "schools.html": schools, "business.html": business,
+         "start.html": start, "support.html": support, "faq.html": faq}
+
+
+def slug(n):
+    return "look-" + LOOKS[n]["label"].lower()
+
+
+def chooser():
+    def card(n):
+        lk = LOOKS[n]
+        return f"""<a class="look" href="{slug(n)}/index.html">
+<img src="assets/{slug(n)}.jpg" alt="Look {lk['label']} home page" loading="lazy" onerror="this.style.display='none'">
+<div><small>Look {lk['label']}</small><h2>{E(lk['name'])}</h2><p>{E(lk['blurb'])}</p><span>Open look {lk['label']} →</span></div></a>"""
+    round2 = [n for n in LOOKS if n > 3]
+    cards_html = ('<h2 class="round">Round 2: closer to Look 1</h2><div class="grid">' + "".join(card(n) for n in round2) + "</div>"
+                  '<h2 class="round">Round 1</h2><div class="grid">' + "".join(card(n) for n in LOOKS if n <= 3) + "</div>")
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESE Telehealth website: choose a look</title><meta name="robots" content="noindex, nofollow"><link rel="icon" href="assets/logo.png">
+<style>
+body{{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef3f9;color:#13243b}}
+.wrap{{width:min(1240px,100% - 40px);margin:0 auto;padding:40px 0 60px}}
+header{{display:flex;align-items:center;gap:20px;flex-wrap:wrap}}header img{{height:56px}}
+h1{{margin:0;font-size:1.8rem}}.sub{{color:#51627a;max-width:70ch;margin:10px 0 30px}}
+.grid{{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}}@media(max-width:900px){{.grid{{grid-template-columns:1fr}}}}
+.look{{background:#fff;border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 20px 40px -30px rgba(11,37,69,.5);display:flex;flex-direction:column;transition:.15s}}
+.look:hover{{transform:translateY(-4px);box-shadow:0 30px 50px -30px rgba(11,37,69,.6)}}
+.look img{{width:100%;height:420px;object-fit:cover;object-position:top;border-bottom:1px solid #e3e9f1}}
+.look div{{padding:20px 22px 24px;display:flex;flex-direction:column;gap:6px;flex:1}}.look small{{font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#1d5fbf}}
+.look h2{{margin:0;font-size:1.35rem}}.look p{{margin:0;color:#51627a;flex:1}}.look span{{font-weight:700;color:#1d5fbf;margin-top:8px}}
+.round{{font-size:1.15rem;margin:34px 0 14px;color:#1d5fbf}}.note{{margin-top:30px;background:#fff;border-radius:14px;padding:18px 22px;color:#51627a;font-size:.95rem}}
+</style></head><body><div class="wrap">
+<header><img src="assets/logo.png" alt="ESE Telehealth"><div><h1>New esetelehealth.com: pick a look</h1></div></header>
+<p class="sub">Same seven pages and the same words in every look (home, Our Care, For Schools, For Businesses, FAQ, Support &amp; Pay, Get Started). All text, prices, phone numbers and links come from the live esetelehealth.com. Every link to a form, the patient portal or Quick Pay goes to the real one. Test copy on Cloudflare Pages, not the live site.</p>
+{cards_html}
+<p class="note">Mockup only. When a look is picked, it becomes its own site on Cloudflare Pages; the live esetelehealth.com on Flywheel stays as it is until we switch it over together.</p>
+</div></body></html>
+"""
+
+
+def clean_links(html_text):
+    """Root-relative, extension-less links (the Worker serves /care for care.html)."""
+    import re
+    html_text = html_text.replace('href="index.html"', 'href="/"')
+    html_text = re.sub(r'href="index\.html#', 'href="/#', html_text)
+    html_text = re.sub(r'href="([a-z]+)\.html(#[^"]*)?"', lambda m: f'href="/{m.group(1)}{m.group(2) or ""}"', html_text)
+    html_text = re.sub(r'(src|href)="(assets/|site\.css)', r'\1="/\2', html_text)
+    return html_text
+
+
+def not_found(look):
+    body = page_hero("Page not found", "We couldn't find that page.",
+                     f"It may have moved when we rebuilt our website. Try the menu above, or call us at <a href=\"{tel(PHONE)}\" style=\"font-weight:700\">{PHONE}</a>.")
+    body += f"""<section><div class="wrap"><div class="ctas"><a class="btn btn-primary" href="index.html">Go to the home page{icon('arrow')}</a><a class="btn btn-ghost" href="start.html">Get started</a></div></div></section>"""
+    return page(look, "404.html", "Page not found | ESE Telehealth", "This page could not be found.", body).replace(
+        '<link rel="canonical" href="https://www.esetelehealth.com/">\n', "")
+
+
+def llms_txt():
+    lines = [
+        "# ESE Telehealth", "",
+        f"> {TAGLINE} Video visits with board-certified nurse practitioners (supervised by physicians) for everyday illness, family medicine and wellness, for patients anywhere in Georgia, plus turn-key telehealth programs for K-12 schools and small and mid-sized businesses.", "",
+        "## Key facts",
+        "- Price: $65 flat rate for a new patient visit, $45 for later visits; or private insurance (patient pays the copay, ESE bills the insurance).",
+        "- After the online form, our team calls back usually in under 10 minutes; most patients are seen within about 2 hours.",
+        "- Prescriptions go to the patient's chosen local pharmacy. No controlled substances from an electronic visit alone.",
+        "- 100% HIPAA-compliant platform. Works on a phone, tablet or computer.",
+        f"- Phone {PHONE} (general), {PHONE_VISIT} (support and questions about a visit, 8 AM to 5 PM Eastern). Fax {FAX}. Email {EMAIL}.",
+        "- English and Spanish forms. Based in Ray City, Georgia.",
+        "- Mental health counseling is offered through the sister practice ESE Mental Health (esementalhealth.com).", "",
+        "## Pages",
+    ]
+    names = {"index.html": "Home", "care.html": "Acute care & family medicine: what we treat", "schools.html": "Telehealth for schools: equipment, installation, school FAQ",
+             "business.html": "Telehealth for businesses", "start.html": "Get started: forms to start a visit", "support.html": "Support and Quick Pay", "faq.html": "Frequently asked questions"}
+    for f, path in PAGE_PATHS.items():
+        lines.append(f"- [{names[f]}]({SITE_URL}{path})")
+    lines += ["", "## Optional", f"- [Patient portal]({L['portal']})", f"- [Pay a bill (Quick Pay)]({L['quickpay']})", f"- [Spanish forms]({L['spanish']})", ""]
+    return "\n".join(lines)
+
+
+def main():
+    import datetime
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    assets = OUT / "assets"
+    assets.mkdir(parents=True)
+    for f in ("logo.png", "logo-white.png", "hero.jpg"):
+        shutil.copy2(SRC / f, assets / f)
+    look = LIVE_LOOK
+    (OUT / "site.css").write_text(BASE_CSS + CSS[look] + TAIL_CSS, encoding="utf-8")
+    for name, fn in PAGES.items():
+        (OUT / name).write_text(clean_links(fn(look)), encoding="utf-8")
+    (OUT / "404.html").write_text(clean_links(not_found(look)), encoding="utf-8")
+
+    today = datetime.date.today().isoformat()
+    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{SITE_URL}{p}</loc><lastmod>{today}</lastmod></url>\n" for p in PAGE_PATHS.values()) + "</urlset>\n", encoding="utf-8")
+    if STAGING:
+        robots = "# Staging copy: keep all crawlers out until launch (STAGING in build.py).\nUser-agent: *\nDisallow: /\n"
+    else:
+        robots = f"# Search engines and AI assistants are welcome.\nUser-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n"
+    (OUT / "robots.txt").write_text(robots, encoding="utf-8")
+    (OUT / "llms.txt").write_text(llms_txt(), encoding="utf-8")
+
+    headers = ["/*", "  X-Content-Type-Options: nosniff", "  Referrer-Policy: strict-origin-when-cross-origin",
+               "  X-Frame-Options: SAMEORIGIN", "  Permissions-Policy: camera=(), microphone=(), geolocation=()"]
+    if STAGING:
+        headers.append("  X-Robots-Tag: noindex, nofollow")
+    headers += ["", "/assets/*", "  Cache-Control: public, max-age=604800", ""]
+    (OUT / "_headers").write_text("# Written by build.py\n" + "\n".join(headers), encoding="utf-8")
+    # Old WordPress addresses -> new pages, so links and bookmarks keep working after the move.
+    redirects = [
+        ("/acute-care-family-medicine", "/care"), ("/acute-care-family-medicine/", "/care"),
+        ("/telehealth-for-schools", "/schools"), ("/telehealth-for-schools/", "/schools"),
+        ("/telehealth-for-business", "/business"), ("/telehealth-for-business/", "/business"),
+        ("/schools-explainer", "/schools"), ("/schools-explainer/", "/schools"),
+        ("/ese-telehealth-presence", "/schools"), ("/ese-telehealth-presence/", "/schools"),
+        ("/quick-pay", "/support#pay"), ("/quick-pay/", "/support#pay"),
+        ("/testimonials", "/"), ("/testimonials/", "/"),
+        ("/sickform", "/start"), ("/sickform/", "/start"), ("/registration", L["sick"]), ("/registration/", L["sick"]),
+        ("/businesses-registration", L["employee"]), ("/businesses-registration/", L["employee"]),
+        ("/requestout", L["otherforms"]), ("/requestout/", L["otherforms"]),
+    ]
+    (OUT / "_redirects").write_text("# Written by build.py: old esetelehealth.com (WordPress) addresses\n"
+                                    + "".join(f"{a_} {b_} 301\n" for a_, b_ in redirects), encoding="utf-8")
+    print(f"Wrote {OUT.relative_to(ROOT)}: look {LOOKS[look]['label']} ({LOOKS[look]['name']}), {len(PAGES)} pages + 404, "
+          f"sitemap, robots ({'staging: blocked' if STAGING else 'open'}), llms.txt, _headers, _redirects")
+
+
+if __name__ == "__main__":
+    main()
