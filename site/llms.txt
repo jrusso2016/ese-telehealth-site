@@ -19,6 +19,7 @@
 - [Get started: forms to start a visit](https://www.esetelehealth.com/start)
 - [Support and Quick Pay](https://www.esetelehealth.com/support)
 - [Frequently asked questions](https://www.esetelehealth.com/faq)
+- [En español: precios, cómo empezar, formularios y preguntas frecuentes](https://www.esetelehealth.com/es/)
 
 ## Optional
 - [Patient portal](https://eseschoolsga.prognocis.com/prognocis/esenetworksllcClinicIndex.html)

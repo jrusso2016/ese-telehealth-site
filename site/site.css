@@ -86,7 +86,7 @@ section{padding:80px 0}
 .faq details{background:#fff;border-radius:16px;padding:18px 22px;margin-bottom:10px}.faq summary{font-weight:700;font-family:var(--d);font-size:1.05rem}
 .faq details p{margin:.8em 0 0;color:var(--ink2)}
 .news{background:#fff;border-radius:22px;padding:24px;text-decoration:none;display:flex;flex-direction:column;gap:10px}.news:hover{box-shadow:0 0 0 2px var(--sky)}
-.news small{font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--leaf);font-size:.72rem}.news h3{font-size:1.08rem}.news span{color:var(--ink2);font-size:.9rem;margin-top:auto}
+.news small{font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#2e7558;font-size:.72rem}.news h3{font-size:1.08rem}.news span{color:var(--ink2);font-size:.9rem;margin-top:auto}
 .es{background:var(--sunsoft);border-radius:28px;padding:34px 40px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
 .es h2{font-size:1.7rem}.es p{margin:.3em 0 0;color:var(--ink2)}
 .page-hero{padding:40px 0 30px}.page-hero h1{font-size:clamp(2.2rem,4.6vw,3.6rem);margin:16px 0 14px}.page-hero p{font-size:1.15rem;color:var(--ink2);max-width:60ch;margin:0}
@@ -98,7 +98,7 @@ section{padding:80px 0}
 .pill-list{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:0}.pill-list li{background:#fff;border-radius:999px;padding:8px 16px;font-weight:600}
 .ticks li::before{background:var(--leaf)}
 footer.site{background:var(--ink);color:#c7d3e3;padding:64px 0 28px;margin-top:40px}
-footer.site h4{color:#fff;font-size:1rem;margin-bottom:12px}footer.site a{color:#c7d3e3;text-decoration:none}footer.site a:hover{color:#fff}
+footer.site h2{color:#fff;font-size:1rem;margin-bottom:12px}footer.site a{color:#c7d3e3;text-decoration:none}footer.site a:hover{color:#fff}
 .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}@media (max-width:800px){.foot-grid{grid-template-columns:1fr 1fr}}
 .foot-grid ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .foot-logo{background:#fff;border-radius:14px;padding:10px 14px;display:inline-block}.foot-logo img{height:40px}
@@ -106,6 +106,8 @@ footer.site h4{color:#fff;font-size:1rem;margin-bottom:12px}footer.site a{color:
 .video-tile{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:12px 18px 12px 12px;text-decoration:none;font-weight:700;color:var(--blued);width:max-content;max-width:100%}
 .video-tile i{width:44px;height:44px;border-radius:12px;background:var(--sun);display:grid;place-items:center;color:var(--ink)}
 
+.choice h2{font-size:1.25rem;font-weight:700}footer.site h2{line-height:1.2}
+.topline .tl-r{display:flex;gap:14px;align-items:center}.topline a.lang{border:1.5px solid currentColor;border-radius:999px;padding:2px 12px;line-height:1.35}
 .foot-logo img,.brand img{width:auto}
 @media (max-width:900px){.hero .split{grid-template-columns:1fr;min-height:0}.hero-art{max-width:520px}}
 @media (max-width:640px){.btn{white-space:normal;text-align:center;padding-block:.6em}.topline{font-size:.8rem}.topline .wrap{flex-wrap:nowrap}.hero-art .sticker{left:4px}.topline .q{display:none}.topline .wrap{justify-content:space-between}.hdr-actions .btn-primary{padding:0 1em}section{padding:56px 0}}
