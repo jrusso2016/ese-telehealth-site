@@ -15,17 +15,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Build and serve the site
+      - name: Build the site and install the checker
         run: |
           npm ci
           python3 build.py
-          npx wrangler dev --port 8788 --ip 127.0.0.1 >/tmp/wrangler.log 2>&1 &
-          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8788/ >/dev/null && break; sleep 2; done
-      - name: Install the checker
-        run: |
           npm i --no-save playwright axe-core
           npx playwright install --with-deps chromium
-      - name: Check every page
+      - name: Serve with wrangler and check every page
         run: |
+          npx wrangler dev --port 8788 --ip 127.0.0.1 >/tmp/wrangler.log 2>&1 &
+          for i in $(seq 1 45); do curl -sf http://127.0.0.1:8788/ >/dev/null && break; sleep 2; done
+          curl -sf http://127.0.0.1:8788/ >/dev/null || { echo "wrangler dev did not start:"; cat /tmp/wrangler.log; exit 1; }
           B=http://127.0.0.1:8788
           node scripts/check_a11y.cjs $B/ $B/care $B/schools $B/business $B/start $B/support $B/faq $B/es/ $B/404.html
