@@ -1,0 +1,31 @@
+# Accessibility check: builds the site, serves it with wrangler (as Cloudflare will) and runs axe-core
+# (WCAG 2.2 AA) on every page at desktop and phone width. A red check lists each problem with a link
+# that explains it. Also run it by hand: Actions → Website accessibility → Run workflow.
+name: Website accessibility
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  axe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build and serve the site
+        run: |
+          npm ci
+          python3 build.py
+          npx wrangler dev --port 8788 --ip 127.0.0.1 >/tmp/wrangler.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8788/ >/dev/null && break; sleep 2; done
+      - name: Install the checker
+        run: |
+          npm i --no-save playwright axe-core
+          npx playwright install --with-deps chromium
+      - name: Check every page
+        run: |
+          B=http://127.0.0.1:8788
+          node scripts/check_a11y.cjs $B/ $B/care $B/schools $B/business $B/start $B/support $B/faq $B/es/ $B/404.html

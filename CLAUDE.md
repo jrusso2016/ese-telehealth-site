@@ -9,3 +9,5 @@
 - Anything John has to do in Cloudflare or GitHub gets numbered steps with copy-paste blocks.
 - Check every change with `npx wrangler dev` plus Playwright screenshots at desktop and phone width. Nothing should scroll sideways, and the JSON-LD must parse.
 - Sister site: the ESE Mental Health mockup is in the ese-dashboard repo (`public/tech/homepage-preview/`). The 6-look telehealth mockup is in `public/tech/telehealth-preview/` there.
+- Spanish: `es/index.html` (served at /es/) is one Spanish page built by `home_es()` from `*_ES` constants (`STEPS_ES`, `SERVICES_ES`, `PRICES_ES`, `FAQ_ES`, ...). When an English fact changes, change the Spanish one too. Every page has an Español / English switch in the top bar; the home pages carry hreflang links. Forms in Spanish = `L['spanish']` (JotForm); ESE Mental Health in Spanish = `L['mh_es']`.
+- Accessibility: `node scripts/check_a11y.cjs <urls>` runs axe-core (WCAG 2.2 AA + best practice) at 1280px and 390px and fails on any problem or sideways scroll. The "Website accessibility" GitHub Action runs it on every PR. Keep it at 0. Footer headings are h2 (styled small), the top bar is a labelled region.
