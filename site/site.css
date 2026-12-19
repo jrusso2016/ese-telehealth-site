@@ -28,6 +28,7 @@ details[open] summary::after{transform:rotate(45deg)}
 .cols2 li{break-inside:avoid;margin-bottom:10px}
 .faq-top{padding-top:8px;padding-bottom:0}section.faq-sec{padding-top:44px;padding-bottom:44px}
 @media (min-width:901px){.faq-sec .split>div:first-child{position:sticky;top:120px}}.crisis{background:#fff4f2;border:2px solid #c2410c;color:#5b1a06;border-radius:14px;padding:14px 18px;font-size:1.02rem}
+.site-notice{background:#fff3cd;color:#4a3606;border-bottom:1px solid #e0b64a;text-align:center;padding:10px 16px;font-weight:700}.site-notice[hidden]{display:none}
 .crisis a{color:#9a3412;font-weight:800}.staff-note{background:#fff7d6;border:1px dashed #a16207;color:#4a3606;border-radius:12px;padding:12px 16px;font-size:.92rem;margin:14px 0 0}
 .faq-tools{margin:26px 0 0}.faq-tools label{display:block;font-weight:700;margin-bottom:6px}
 .faq-tools input{width:100%;max-width:520px;font:inherit;padding:12px 14px;border:2px solid #8aa0b8;border-radius:12px;background:#fff;color:inherit}

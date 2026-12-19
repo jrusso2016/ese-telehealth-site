@@ -1,6 +1,6 @@
 # CLAUDE.md: ESE Telehealth website
 
-- A static site served by a Cloudflare Worker (static assets, no server code). `build.py` writes `site/`, and both get committed. No framework. npm is only for wrangler.
+- A static site served by a Cloudflare Worker. `src/worker.js` only fills in website edits approved on the ESE dashboard (parts marked `data-ese-edit` in build.py via `ed()`; `src/site_content_apply.js` = copy of the dashboard's `functions/_shared/site_content_apply.js`, keep them the same). README "Website edits". `build.py` writes `site/`, and both get committed. No framework. npm is only for wrangler.
 - `LIVE_LOOK` in build.py is the published design (1 = Schoolhouse). The other looks stay in the file. `STAGING = True` until John launches.
 - Every change goes on a `claude/<topic>` branch with a PR. John merges. Never push to main.
 - Only real ESE facts: wording comes from the live esetelehealth.com or from facts John confirmed. Don't invent prices, numbers, testimonials or claims.
