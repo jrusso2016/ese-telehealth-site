@@ -15,8 +15,11 @@ or project facts John confirmed. Change wording in CONTENT below, then run:
   python3 build.py
 """
 import html
+import re
 import shutil
 from pathlib import Path
+
+from patient_faq import PATIENT_FAQ, STAFF_NOTES
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "source"
@@ -312,6 +315,16 @@ details[open] summary::after{transform:rotate(45deg)}
 .ticks li::before{content:"";flex:0 0 20px;height:20px;margin-top:3px;border-radius:50%;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12'/%3E%3C/svg%3E");mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm-1.6 17.2-5-5 1.8-1.8 3.2 3.2 6.8-6.8 1.8 1.8Z'/%3E%3C/svg%3E") center/contain no-repeat}
 .cols2{columns:2;column-gap:40px}@media (max-width:640px){.cols2{columns:1}}
 .cols2 li{break-inside:avoid;margin-bottom:10px}
+.faq-top{padding-top:8px;padding-bottom:0}section.faq-sec{padding-top:44px;padding-bottom:44px}
+@media (min-width:901px){.faq-sec .split>div:first-child{position:sticky;top:120px}}.crisis{background:#fff4f2;border:2px solid #c2410c;color:#5b1a06;border-radius:14px;padding:14px 18px;font-size:1.02rem}
+.crisis a{color:#9a3412;font-weight:800}.staff-note{background:#fff7d6;border:1px dashed #a16207;color:#4a3606;border-radius:12px;padding:12px 16px;font-size:.92rem;margin:14px 0 0}
+.faq-tools{margin:26px 0 0}.faq-tools label{display:block;font-weight:700;margin-bottom:6px}
+.faq-tools input{width:100%;max-width:520px;font:inherit;padding:12px 14px;border:2px solid #8aa0b8;border-radius:12px;background:#fff;color:inherit}
+.faq-count{min-height:1.4em;margin:6px 0 0;font-size:.92rem}.faq-topics ul{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.faq-topics a{display:inline-block;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #c7d3e0;color:inherit;text-decoration:none;font-weight:600;font-size:.93rem}
+.faq-topics a:hover{text-decoration:underline}.faq-h{font-size:clamp(1.5rem,2.6vw,2rem)}.faq-intro{margin:12px 0 0}
+.faq-back{display:inline-block;margin-top:14px;font-size:.92rem;font-weight:600}.faq-sec{scroll-margin-top:90px}.faq-none{padding:20px 0;font-weight:600}
+.faq details p a{font-weight:700}
 """
 
 CSS = {
@@ -725,7 +738,7 @@ def page(look, cur, title, desc, body, lang="en"):
     if cur == "es/index.html":
         ld.append(faq_ld(FAQ_ES, "es"))
     elif cur == "faq.html":
-        ld.append(faq_ld(FAQ_GENERAL + FAQ_SCHOOL))
+        ld.append(faq_ld([(q, plain(ans)) for q, ans in faq_page_items()]))
     elif cur == "schools.html":
         ld.append(faq_ld(FAQ_SCHOOL))
     if cur not in ("index.html", "es/index.html"):
@@ -914,7 +927,7 @@ def home(look):
 {sec_head('Our services', 'Care for everyday life.', 'From general medical issues and acute care to mental health and therapy, our certified team helps you from wherever you are most comfortable.')}
 {cards(SERVICES)}
 </div></section>
-<section class="pricing{dark}"><div class="wrap">
+<section class="pricing{dark}" id="prices"><div class="wrap">
 {sec_head('Pricing', 'Simple, honest pricing.', 'Two ways to pay. Choose what works for you.')}
 {prices_html()}
 <p style="margin:22px 0 0">Have a bill? {a(L['quickpay'], 'Pay it online with Quick Pay', 'more', 'arrow')}</p>
@@ -1076,20 +1089,94 @@ def support(look):
     return page(look, "support.html", "Support & Quick Pay | ESE Telehealth", "24/7 support by phone or email, and pay a bill online with Quick Pay.", body)
 
 
+# General questions from today's esetelehealth.com that the patient FAQ doesn't already answer.
+# "Is the video visit recorded?" and "Can the provider prescribe medication?" are answered by the
+# staff FAQ (see STAFF_NOTES["controlled"] for the open question on controlled substances).
+FAQ_GENERAL_KEEP = [qa for qa in FAQ_GENERAL if not qa[0].startswith(("Is the video visit recorded", "Can the provider prescribe"))]
+
+
+def faq_fill(text):
+    call = f'call us at <a href="{tel(PHONE_VISIT)}">{PHONE_VISIT}</a>'
+    out = (text.replace("{START}", '<a href="start.html">Go to Get Started</a>')
+               .replace("{PRICES}", 'Our self-pay rates are on <a href="index.html#prices">our home page</a>')
+               .replace("{PAY}", a(L["quickpay"], "Quick Pay"))
+               .replace("{CRISIS}", 'call or text <a href="tel:988">988</a>')
+               .replace("{HOURS}", "8 AM to 5 PM Eastern"))
+    # {CALL} opens a sentence ("{CALL} and ...") or sits inside one ("please {CALL} to ...")
+    out = re.sub(r"(^|[.!?] )\{CALL\}", lambda m: m.group(1) + call[0].upper() + call[1:], out)
+    return out.replace("{CALL}", call)
+
+
+def plain(text):
+    return html.unescape(re.sub(r"<[^>]+>", "", faq_fill(text)))
+
+
+def faq_page_items():
+    items = [qa for sec in PATIENT_FAQ for qa in sec["items"]]
+    return items + FAQ_GENERAL_KEEP + FAQ_SCHOOL
+
+
+def staff_note(key):
+    if not STAGING or key not in STAFF_NOTES:
+        return ""
+    return f'<p class="staff-note"><b>Staff note:</b> {E(STAFF_NOTES[key])}</p>'
+
+
+def faq_rich(items):
+    """Like faq_html, but answers may carry links (our own strings from patient_faq.py)."""
+    return '<div class="faq">' + "".join(
+        f'<details><summary>{E(q)}</summary><p>{faq_fill(ans)}</p></details>' for q, ans in items) + "</div>"
+
+
 def faq(look):
     alt = ' class="alt"' if look == 2 else (' class="white"' if look == 3 else "")
     body = page_hero("Frequently asked questions", "Questions? We have answers.",
-                     f"Can't find yours? Call <a href=\"{tel(PHONE)}\" style=\"font-weight:700\">{PHONE}</a> or email <a href=\"mailto:{EMAIL}\" style=\"font-weight:700\">{EMAIL}</a>.")
-    body += f"""<section><div class="wrap split" style="align-items:start">
-<div>{sec_head('General & individuals', 'Using ESE Telehealth.')}</div>
-{faq_html(FAQ_GENERAL, open_first=True)}
+                     f"Can't find yours? Call <a href=\"{tel(PHONE_VISIT)}\" style=\"font-weight:700\">{PHONE_VISIT}</a> (8 AM to 5 PM Eastern) or email <a href=\"mailto:{EMAIL}\" style=\"font-weight:700\">{EMAIL}</a>.")
+    topics = [(s_["id"], s_["title"]) for s_ in PATIENT_FAQ] + [("about", "About ESE Telehealth"), ("school", "Sick visits at school")]
+    body += f"""<section class="faq-top"><div class="wrap">
+<div class="crisis" role="note" aria-label="Crisis help"><b>In a crisis?</b> Call or text <a href="tel:988">988</a>, the Suicide &amp; Crisis Lifeline, any time. If you are in immediate danger, call <a href="tel:911">911</a>.</div>
+{staff_note('page')}{staff_note('unanswered')}
+<div class="faq-tools"><label for="faqSearch">Search the questions</label><input id="faqSearch" type="search" placeholder="Try refill, copay, ADHD, school excuse" autocomplete="off"><p id="faqCount" class="faq-count" aria-live="polite"></p></div>
+<nav class="faq-topics" aria-label="Question topics"><ul>{''.join(f'<li><a href="#{i}">{E(t)}</a></li>' for i, t in topics)}</ul></nav>
+</div></section>"""
+    for n, sec in enumerate(PATIENT_FAQ):
+        cls = alt.replace('class="', 'class="faq-sec ') if (n % 2 and alt) else ' class="faq-sec"'
+        intro = f'<p class="faq-intro">{faq_fill(sec["intro"])}</p>' if sec.get("intro") else ""
+        body += f"""<section{cls} id="{sec['id']}"><div class="wrap split" style="align-items:start">
+<div><h2 class="faq-h">{E(sec['title'])}</h2>{intro}{staff_note(sec['id'])}<a class="faq-back" href="#faqSearch">Back to topics</a></div>
+{faq_rich(sec['items'])}
+</div></section>"""
+    body += f"""<section id="about" class="faq-sec"><div class="wrap split" style="align-items:start">
+<div><h2 class="faq-h">About ESE Telehealth</h2><a class="faq-back" href="#faqSearch">Back to topics</a></div>
+{faq_html(FAQ_GENERAL_KEEP)}
 </div></section>
-<section{alt}><div class="wrap split" style="align-items:start">
-<div>{sec_head('At school', 'For parents and school staff.')}<a class="btn btn-ghost" href="schools.html">Telehealth for schools</a></div>
+<section{alt.replace('class="', 'class="faq-sec ') if alt else ' class="faq-sec"'} id="school"><div class="wrap split" style="align-items:start">
+<div><h2 class="faq-h">Sick visits at school</h2><p class="faq-intro">For parents and school staff at schools with an ESE Telehealth room.</p><a class="btn btn-ghost" href="schools.html">Telehealth for schools</a></div>
 {faq_html(FAQ_SCHOOL)}
 </div></section>
-{cta_band('Ready to schedule your appointment?', 'Fill out our form and we will call you, usually in under 10 minutes.', ('start.html', 'Get started now'))}"""
-    return page(look, "faq.html", "FAQ | ESE Telehealth", "Answers about cost, visits, prescriptions, privacy and school telehealth.", body)
+<p id="faqNone" class="wrap faq-none" hidden>No questions match. Try another word, or call <a href="{tel(PHONE_VISIT)}">{PHONE_VISIT}</a>.</p>
+{cta_band('Ready to schedule your appointment?', 'Fill out our form and we will call you, usually in under 10 minutes.', ('start.html', 'Get started now'))}
+<script>
+(function () {{
+  var box = document.getElementById("faqSearch"), count = document.getElementById("faqCount"), none = document.getElementById("faqNone");
+  var secs = [].slice.call(document.querySelectorAll(".faq-sec"));
+  box.addEventListener("input", function () {{
+    var q = box.value.trim().toLowerCase(), shown = 0;
+    secs.forEach(function (sec) {{
+      var any = false;
+      [].forEach.call(sec.querySelectorAll("details"), function (d) {{
+        var hit = !q || d.textContent.toLowerCase().indexOf(q) > -1;
+        d.hidden = !hit; d.open = !!q && hit;
+        if (hit) {{ any = true; shown++; }}
+      }});
+      sec.hidden = !any;
+    }});
+    none.hidden = shown > 0;
+    count.textContent = q ? shown + (shown === 1 ? " question matches" : " questions match") : "";
+  }});
+}})();
+</script>"""
+    return page(look, "faq.html", "FAQ | ESE Telehealth", "Answers to patients' questions: new patients, insurance and billing, appointments, telehealth, evaluations, medication, refills, therapy, children and school, records, privacy and crisis help.", body)
 
 
 def home_es(look):
