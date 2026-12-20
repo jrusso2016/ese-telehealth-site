@@ -5,7 +5,10 @@
  * A changeable part is any element with  data-ese-edit="<key>"  (plus data-ese-label="<what staff see>" and an
  * optional data-ese-kind):  text (default) · long (line breaks kept) · phone (also sets href="tel:") ·
  * email (also sets href="mailto:") · notice (a banner: shown when filled, hidden when empty) ·
- * tags (comma-separated → one <span> each). Values are plain text: they are always escaped, never HTML.
+ * tags (comma-separated → one <span> each) · photo (a therapist picture: the value is its address on
+ * https://hooks.esenetworks.net/hooks/site-photo/…, shown as <img>) · logos (partner logos: one line per logo,
+ * "<picture address> | <school or district name>", drawn as <div><img alt="<data-ese-alt>: name"></div>; the address is
+ * the page's own assets/partners/… file or an uploaded one on site-photo). Values are plain text: always escaped, never HTML.
  * When an edited text also appears in the page's schema.org code (FAQ answers), that copy is changed too.
  */
 
@@ -45,7 +48,7 @@ export function findBlocks(html) {
     const inner = html.slice(m.index + m[0].length, closeStart);
     const kind = ((attrs.match(ATTR("data-ese-kind")) || [])[1] || "text").toLowerCase();
     const label = plainText((attrs.match(ATTR("data-ese-label")) || [])[1] || key);
-    const text = kind === "tags" ? Array.from(inner.matchAll(/<span\b[^>]*>([\s\S]*?)<\/span>/gi), (x) => plainText(x[1])).filter(Boolean).join(", ") : plainText(inner);
+    const text = kind === "logos" ? logoLines(inner) : kind === "photo" ? ((inner.match(/<img\b[^>]*\ssrc="([^"]+)"/i) || [])[1] || "") : kind === "tags" ? Array.from(inner.matchAll(/<span\b[^>]*>([\s\S]*?)<\/span>/gi), (x) => plainText(x[1])).filter(Boolean).join(", ") : plainText(inner);
     out.push({ key, label, kind, tag, start: m.index, openEnd: m.index + m[0].length, closeStart, end, open: m[0], inner, text });
   }
   return out;
@@ -53,10 +56,43 @@ export function findBlocks(html) {
 
 const PHONE_RE = /^[0-9 ()+.\-]{7,20}$/;
 const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i;
+export const PHOTO_BASE = "https://hooks.esenetworks.net/hooks/site-photo/";
+const PHOTO_RE = /^https:\/\/hooks\.esenetworks\.net\/hooks\/site-photo\/[a-z0-9]{16,40}\.(jpg|png)$/;
+const LOGO_FILE_RE = /^assets\/partners\/[A-Za-z0-9._-]{1,120}\.(png|jpe?g|webp|svg)$/;
+export const MAX_LOGOS = 30;
+/** Logo list from the page: "address | name" per line (the name is the alt text after its "…logo:" prefix). */
+function logoLines(inner) {
+  return Array.from(String(inner).matchAll(/<img\b([^>]*)>/gi), (x) => {
+    const src = ((x[1].match(ATTR("src")) || [])[1] || "").trim().replace(/^(\.\.\/)+/, "");   // the Spanish page says ../assets/
+    const alt = plainText((x[1].match(ATTR("alt")) || [])[1] || "");
+    const name = alt.indexOf(":") >= 0 ? alt.slice(alt.indexOf(":") + 1).trim() : "";
+    return src ? src + " | " + name : "";
+  }).filter(Boolean).join("\n");
+}
+/** Parses a logos value into [{ src, name }]. */
+export function parseLogos(value) {
+  return String(value == null ? "" : value).split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => {
+    const i = l.indexOf("|");
+    return i < 0 ? { src: l.trim(), name: "" } : { src: l.slice(0, i).trim(), name: l.slice(i + 1).trim() };
+  });
+}
 /** Checks a typed value for its kind. Returns an error sentence, or "". */
 export function checkValue(kind, value) {
   const v = String(value == null ? "" : value);
+  if (kind === "logos") {
+    if (v.length > 6000) return "That list is too long.";
+    const list = parseLogos(v);
+    if (!list.length) return "Keep at least one logo.";
+    if (list.length > MAX_LOGOS) return "That is too many logos (" + MAX_LOGOS + " at most).";
+    for (const l of list) {
+      if (!LOGO_FILE_RE.test(l.src) && !PHOTO_RE.test(l.src)) return "One of the logos isn't a picture the page can show. Upload it again.";
+      if (!l.name) return "Type the school or district name for every logo (people using screen readers and search engines read it).";
+      if (l.name.length > 120) return "One of the names is too long (120 characters at most).";
+    }
+    return "";
+  }
   if (v.length > 2000) return "That is too long (2,000 characters at most).";
+  if (kind === "photo") return PHOTO_RE.test(v.trim()) ? "" : "Choose a photo to upload.";
   if (kind === "phone" && !PHONE_RE.test(v.trim())) return "Type a phone number, for example 877-755-2212.";
   if (kind === "email" && !EMAIL_RE.test(v.trim())) return "Type an email address, for example info@esementalhealth.com.";
   if (kind !== "notice" && kind !== "tags" && !v.trim()) return "It can't be empty. To put the page's own wording back, use Undo.";
@@ -71,6 +107,13 @@ function fill(b, value) {
   const v = String(value);
   let open = b.open, inner;
   if (b.kind === "long") inner = escHtml(v.trim()).replace(/\r?\n/g, "<br>");
+  else if (b.kind === "photo") inner = PHOTO_RE.test(v.trim()) ? '<img src="' + escHtml(v.trim()) + '" alt="" width="240" height="240" loading="lazy" decoding="async">' : b.inner;
+  else if (b.kind === "logos") {
+    const prefix = ((b.open.match(ATTR("data-ese-alt")) || [])[1] || "Partner logo").trim();
+    const base = ((b.inner.match(/\ssrc="((?:\.\.\/)*)assets\/partners\//) || [])[1]) || "";   // same folder depth as the page's own logos
+    inner = "\n" + parseLogos(v).filter((l) => LOGO_FILE_RE.test(l.src) || PHOTO_RE.test(l.src)).slice(0, MAX_LOGOS)
+      .map((l) => '        <div><img src="' + escHtml((LOGO_FILE_RE.test(l.src) ? base : "") + l.src) + '" alt="' + escHtml(prefix) + ": " + escHtml(l.name) + '" loading="lazy"></div>').join("\n") + "\n      ";
+  }
   else if (b.kind === "tags") inner = v.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 8).map((x) => "<span>" + escHtml(x) + "</span>").join("");
   else inner = escHtml(v.trim());
   if (b.kind === "phone") open = open.replace(/\shref\s*=\s*"tel:[^"]*"/i, ' href="' + telHref(v) + '"');
