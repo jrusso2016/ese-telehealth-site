@@ -220,6 +220,16 @@ def a(url, text, cls="", ico=None):
     return f'<a href="{E(url)}"{c}{t}>{E(text)}{i}</a>'
 
 
+def ed(key, label, kind=""):
+    """Marks a part office staff may change on the ESE dashboard (Websites → Edit). The Worker (src/worker.js) fills in
+    approved changes as the page is served; the wording here stays the default."""
+    return f' data-ese-edit="{key}" data-ese-label="{E(label)}"' + (f' data-ese-kind="{kind}"' if kind else "")
+
+
+def faq_key(q):
+    return "faq-" + re.sub(r"[^a-z0-9]+", "-", q.lower()).strip("-")[:48]
+
+
 def tel(n):
     return "tel:+1" + n.replace("-", "")
 
@@ -317,6 +327,7 @@ details[open] summary::after{transform:rotate(45deg)}
 .cols2 li{break-inside:avoid;margin-bottom:10px}
 .faq-top{padding-top:8px;padding-bottom:0}section.faq-sec{padding-top:44px;padding-bottom:44px}
 @media (min-width:901px){.faq-sec .split>div:first-child{position:sticky;top:120px}}.crisis{background:#fff4f2;border:2px solid #c2410c;color:#5b1a06;border-radius:14px;padding:14px 18px;font-size:1.02rem}
+.site-notice{background:#fff3cd;color:#4a3606;border-bottom:1px solid #e0b64a;text-align:center;padding:10px 16px;font-weight:700}.site-notice[hidden]{display:none}
 .crisis a{color:#9a3412;font-weight:800}.staff-note{background:#fff7d6;border:1px dashed #a16207;color:#4a3606;border-radius:12px;padding:12px 16px;font-size:.92rem;margin:14px 0 0}
 .faq-tools{margin:26px 0 0}.faq-tools label{display:block;font-weight:700;margin-bottom:6px}
 .faq-tools input{width:100%;max-width:520px;font:inherit;padding:12px 14px;border:2px solid #8aa0b8;border-radius:12px;background:#fff;color:inherit}
@@ -643,15 +654,16 @@ def header(look, cur, lang="en"):
     items = "".join(
         f'<li><a href="{h}"{" aria-current=page" if h == cur else ""}>{t}</a></li>' for h, t in (NAV_ES if es else NAV))
     if es:
-        top = (f'<span><span class="q">¿Preguntas? ¿Necesita ayuda? </span>Llámenos al <a href="{tel(PHONE)}">{PHONE}</a></span>'
+        top = (f'<span><span class="q">¿Preguntas? ¿Necesita ayuda? </span>Llámenos al <a href="{tel(PHONE)}"{ed("phone-main", "Main phone (top bar and footer)", "phone")}>{PHONE}</a></span>'
                '<a class="lang" href="index.html" hreflang="en" lang="en">English</a>')
         home, home_alt, portal, start, menu, skip = "es/index.html", "Inicio de ESE Telehealth", "Portal del paciente", ("#empezar", "Comenzar"), "Menú", "Saltar al contenido"
     else:
-        top = (f'<span><span class="q">Questions? Need support? </span>Call us at <a href="{tel(PHONE)}">{PHONE}</a></span>'
+        top = (f'<span><span class="q">Questions? Need support? </span>Call us at <a href="{tel(PHONE)}"{ed("phone-main", "Main phone (top bar and footer)", "phone")}>{PHONE}</a></span>'
                '<a class="lang" href="es/index.html" hreflang="es" lang="es">Español</a>')
         home, home_alt, portal, start, menu, skip = "index.html", "ESE Telehealth home", "Patient Portal", ("start.html", "Get Started"), "Menu", "Skip to content"
     return f"""<a class="skip" href="#main">{skip}</a>
 <div class="topline" role="region" aria-label="{'Contacto rápido' if es else 'Quick contact'}"><div class="wrap">{top}</div></div>
+<div class="site-notice" role="region" aria-label="{'Aviso' if es else 'Notice'}"{ed("notice", "Notice banner at the top of every page (leave empty to hide)", "notice")} hidden></div>
 <header class="site"><div class="wrap bar">
 <a class="brand" href="{home}"><img src="assets/{lk['logo']}" alt="{home_alt}" width="800" height="382"></a>
 <nav class="main" id="nav" aria-label="{'Principal' if es else 'Main'}"><ul>{items}</ul></nav>
@@ -665,13 +677,13 @@ def footer(look, lang="en"):
     if lang == "es":
         cols = f"""<div><h2>Pacientes</h2><ul><li><a href="#empezar">Comenzar</a></li><li>{a(L['portal'], 'Portal del paciente')}</li><li>{a(L['quickpay'], 'Pagar una factura (Quick Pay)')}</li><li>{a(L['spanish'], 'Formularios en español')}</li><li><a href="#preguntas">Preguntas frecuentes</a></li></ul></div>
 <div><h2>Socios</h2><ul><li><a href="schools.html" hreflang="en">Telesalud para escuelas (en inglés)</a></li><li><a href="business.html" hreflang="en">Telesalud para empresas (en inglés)</a></li><li>{a(L['mh_es'], 'ESE Mental Health en español')}</li></ul></div>
-<div><h2>Contacto</h2><ul><li><a href="{tel(PHONE)}">{PHONE}</a></li><li><a href="{tel(PHONE_VISIT)}">{PHONE_VISIT}</a></li><li>Fax {FAX}</li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="index.html" hreflang="en" lang="en">This page in English</a></li></ul></div>"""
+<div><h2>Contacto</h2><ul><li><a href="{tel(PHONE)}"{ed("phone-main", "Main phone (top bar and footer)", "phone")}>{PHONE}</a></li><li><a href="{tel(PHONE_VISIT)}"{ed("phone-visit", "Visit and billing questions phone", "phone")}>{PHONE_VISIT}</a></li><li>Fax {FAX}</li><li><a href="mailto:{EMAIL}"{ed("email", "Contact email", "email")}>{EMAIL}</a></li><li><a href="index.html" hreflang="en" lang="en">This page in English</a></li></ul></div>"""
         tag, place = TAGLINE_ES, "Ray City, Georgia"
         legal = "© 2026 ESE Telehealth. Todos los derechos reservados. Si cree que tiene una emergencia médica, llame al 911."
     else:
         cols = f"""<div><h2>Patients</h2><ul><li><a href="start.html">Get Started</a></li><li>{a(L['portal'], 'Patient Portal')}</li><li>{a(L['quickpay'], 'Quick Pay')}</li><li><a href="es/index.html" hreflang="es" lang="es">En español</a></li><li><a href="faq.html">FAQ</a></li></ul></div>
 <div><h2>Partners</h2><ul><li><a href="schools.html">Telehealth for Schools</a></li><li><a href="business.html">Telehealth for Businesses</a></li><li>{a(L['mh'], 'ESE Mental Health')}</li></ul></div>
-<div><h2>Contact</h2><ul><li><a href="{tel(PHONE)}">{PHONE}</a></li><li><a href="{tel(PHONE_VISIT)}">{PHONE_VISIT}</a></li><li>Fax {FAX}</li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul></div>"""
+<div><h2>Contact</h2><ul><li><a href="{tel(PHONE)}"{ed("phone-main", "Main phone (top bar and footer)", "phone")}>{PHONE}</a></li><li><a href="{tel(PHONE_VISIT)}"{ed("phone-visit", "Visit and billing questions phone", "phone")}>{PHONE_VISIT}</a></li><li>Fax {FAX}</li><li><a href="mailto:{EMAIL}"{ed("email", "Contact email", "email")}>{EMAIL}</a></li></ul></div>"""
         tag, place = TAGLINE, "Ray City, Georgia"
         legal = "© 2026 ESE Telehealth. All rights reserved. If you think you're having a medical emergency, call 911."
     return f"""<footer class="site"><div class="wrap">
@@ -826,7 +838,7 @@ def news_html():
 
 def faq_html(items, open_first=False):
     return '<div class="faq">' + "".join(
-        f'<details{" open" if open_first and i == 0 else ""}><summary>{E(q)}</summary><p>{E(ans)}</p></details>'
+        f'<details{" open" if open_first and i == 0 else ""}><summary>{E(q)}</summary><p{ed(faq_key(q), "FAQ answer: " + q, "long")}>{E(ans)}</p></details>'
         for i, (q, ans) in enumerate(items)) + "</div>"
 
 
@@ -1101,7 +1113,7 @@ def faq_fill(text):
                .replace("{PRICES}", 'Our self-pay rates are on <a href="index.html#prices">our home page</a>')
                .replace("{PAY}", a(L["quickpay"], "Quick Pay"))
                .replace("{CRISIS}", 'call or text <a href="tel:988">988</a>')
-               .replace("{HOURS}", "8 AM to 5 PM Eastern"))
+               .replace("{HOURS}", f'<span{ed("hours", "Office hours (8 AM to 5 PM Eastern)")}>8 AM to 5 PM Eastern</span>'))
     # {CALL} opens a sentence ("{CALL} and ...") or sits inside one ("please {CALL} to ...")
     out = re.sub(r"(^|[.!?] )\{CALL\}", lambda m: m.group(1) + call[0].upper() + call[1:], out)
     return out.replace("{CALL}", call)
@@ -1125,13 +1137,13 @@ def staff_note(key):
 def faq_rich(items):
     """Like faq_html, but answers may carry links (our own strings from patient_faq.py)."""
     return '<div class="faq">' + "".join(
-        f'<details><summary>{E(q)}</summary><p>{faq_fill(ans)}</p></details>' for q, ans in items) + "</div>"
+        f'<details><summary>{E(q)}</summary><p{"" if "<" in faq_fill(ans) else ed(faq_key(q), "FAQ answer: " + q, "long")}>{faq_fill(ans)}</p></details>' for q, ans in items) + "</div>"
 
 
 def faq(look):
     alt = ' class="alt"' if look == 2 else (' class="white"' if look == 3 else "")
     body = page_hero("Frequently asked questions", "Questions? We have answers.",
-                     f"Can't find yours? Call <a href=\"{tel(PHONE_VISIT)}\" style=\"font-weight:700\">{PHONE_VISIT}</a> (8 AM to 5 PM Eastern) or email <a href=\"mailto:{EMAIL}\" style=\"font-weight:700\">{EMAIL}</a>.")
+                     f"Can't find yours? Call <a href=\"{tel(PHONE_VISIT)}\" style=\"font-weight:700\">{PHONE_VISIT}</a> (<span{ed("hours", "Office hours (8 AM to 5 PM Eastern)")}>8 AM to 5 PM Eastern</span>) or email <a href=\"mailto:{EMAIL}\" style=\"font-weight:700\">{EMAIL}</a>.")
     topics = [(s_["id"], s_["title"]) for s_ in PATIENT_FAQ] + [("about", "About ESE Telehealth"), ("school", "Sick visits at school")]
     body += f"""<section class="faq-top"><div class="wrap">
 <div class="crisis" role="note" aria-label="Crisis help"><b>In a crisis?</b> Call or text <a href="tel:988">988</a>, the Suicide &amp; Crisis Lifeline, any time. If you are in immediate danger, call <a href="tel:911">911</a>.</div>

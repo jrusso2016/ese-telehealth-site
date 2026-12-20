@@ -9,11 +9,21 @@ Design: Look 1 "Schoolhouse" (picked by John, Dec 11 2026), a sister to the ESE 
 - `build.py` holds all the words, links, prices and styles. Edit it, run `python3 build.py`, and it rewrites `site/`.
 - `site/` is what the Worker serves. Commit it along with your change.
 - `source/` holds the logo, the white logo and the hero photo.
-- `wrangler.jsonc` tells Cloudflare to serve `site/` (no server code), `site/404.html` for unknown pages, and `/care` for `care.html`.
+- `wrangler.jsonc` tells Cloudflare to serve `site/`, `site/404.html` for unknown pages, and `/care` for `care.html`.
+- `src/worker.js` runs in front of the pages and fills in **website edits** (below). Everything else is passed straight through.
 - `site/_redirects` sends the old WordPress addresses (`/telehealth-for-schools/`, `/quick-pay/`, `/registration/` and so on) to the new pages or the same JotForms.
 - `site/_headers` sets security headers and, while staging, `X-Robots-Tag: noindex`.
 
 Try it on your computer: `npm install`, then `npm run dev`, and open http://localhost:8787.
+
+## Website edits (office staff, from the ESE dashboard)
+Office staff change a few marked parts of the site on the dashboard (Tech & devices → Websites → Edit); an admin approves each change, and it can be undone there. The marked parts are the notice banner, the main and visit phone numbers, the email, the office hours and the FAQ answers (a part is marked `data-ese-edit="key"` in `build.py`, helper `ed()`).
+- `src/worker.js` reads the approved wording from `https://hooks.esenetworks.net/hooks/site-content?site=esetelehealth&lang=en` (or `es` for `/es/`), keeps it 60 seconds, and fills it into the page with `src/site_content_apply.js`. That file is a copy of the dashboard's `functions/_shared/site_content_apply.js`: keep the two the same.
+- Values are always written as plain text (no HTML), and the FAQ copy inside the schema.org code changes with them.
+- If the dashboard is slow or down, the page goes out with its own wording.
+- Optional Worker variables: `SITE_CONTENT_URL` (a different source), `SITE_EDITS = off` (stop filling in).
+- A change made in `build.py` and a staff edit of the same part: the staff edit wins until someone presses Undo on the dashboard.
+- FAQ answers that contain links (the patient FAQ answers with phone or form links) are not marked, so they can't be changed from the dashboard.
 
 ## Search engines and AI assistants
 Every page has a title, description, canonical link and Open Graph tags, plus schema.org data (`MedicalOrganization` on every page, `FAQPage` on FAQ and Schools, and breadcrumbs). There's also `sitemap.xml`, `robots.txt` and `llms.txt`, a plain summary for AI assistants.
