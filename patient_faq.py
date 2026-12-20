@@ -2,8 +2,8 @@
 front-office team, Dec 18 2026). build.py renders it on faq.html.
 
 Answers may hold a little HTML (links). These tokens are filled in by build.py:
-  {CALL}    = "call us at 877-755-2212" as a phone link (visit questions, 8 AM to 5 PM Eastern)
-  {HOURS}   = "8 AM to 5 PM Eastern"
+  {CALL}    = "call us at 877-755-2212" as a phone link (visit questions, during office hours)
+  {HOURS}   = the office hours (HOURS in build.py: Monday–Friday, 8:00 a.m.–5:00 p.m. Eastern)
   {START}   = link to the Get Started page
   {PRICES}  = link to the prices on the home page
   {PAY}     = link to Quick Pay
@@ -52,6 +52,8 @@ PATIENT_FAQ = [
             ("How much will my appointment cost?",
              "It depends on your insurance benefits, or on our self-pay rate if you pay for yourself. {PRICES}."),
             ("What is my copay?", "Your copay is set by your insurance plan."),
+            ("Is there help with copays?",
+             "Yes. ESE has a copay assistance program that lowers out-of-pocket costs for patients who qualify. {CALL} to ask about it."),
             ("Why do I have to pay a deductible?",
              "Many insurance plans require you to pay a set amount before your benefits start paying."),
             ("Do you accept Medicaid or Medicare?",
@@ -382,7 +384,7 @@ PATIENT_FAQ = [
 # Yellow boxes for staff while STAGING is True. Never shown on the launched site.
 STAFF_NOTES = {
     "page": "Staff review copy. These answers come from Kim and the front office (Dec 18). Each box like this lists what still needs a decision before launch. They disappear when the site goes live.",
-    "billing": "Kim's answer said to see the list of insurance carriers on our website. There isn't a list on the site yet: send the plan list and it goes here. Self-pay rates link to the $65 / $45 prices on the home page: confirm those are also the rates for therapy and medication visits.",
+    "billing": "Kim's answer said to see the list of insurance carriers on our website. The plan list goes in the editable part \"Insurance plans we take\" on the home page (Websites → Edit), from Randy's ESE Telehealth list (separate from ESE Mental Health's). Self-pay rates link to the $65 / $45 prices on the home page: confirm those are also the rates for therapy and medication visits.",
     "refills": "Kim's answer said \"our designated refill process.\" It says call the office for now: tell us if refills should go through the patient portal or the pharmacy instead.",
     "controlled": "Check with Erin: the old FAQ (from today's esetelehealth.com) said providers can't prescribe controlled substances based only on an electronic visit. That answer has been taken off this page because these newer answers replace it. Confirm this section is what ESE wants to say. Until then the Spanish page and llms.txt still carry the old answer.",
     "crisis": "Kim asked for Erin to review this section before it goes live. Also needed: after-hours instructions, if ESE has any beyond 988 and 911.",

@@ -45,9 +45,14 @@ L = {
     "mh_es": "https://esementalhealth.com/es/",
 }
 PHONE = "866-687-5534"          # top bar: questions and support
-PHONE_VISIT = "877-755-2212"    # visit questions, 8 AM to 5 PM Eastern; also the Support page
+PHONE_VISIT = "877-755-2212"    # support and visit questions (office hours below); also the Support page
 FAX = "855-674-1837"
 EMAIL = "info@esetelehealth.com"
+# Office hours (leadership, Dec 20 2026): footer, FAQ and the MedicalClinic code (openingHoursSpecification).
+HOURS = "Monday–Friday, 8:00 a.m.–5:00 p.m. Eastern"
+HOURS_ES = "lunes a viernes, 8:00 a. m.–5:00 p. m. (hora del Este)"
+OFFICE = ("1539 Old Valdosta Road", "Ray City", "GA", "31645")   # office
+MAIL = ("1523 Old Valdosta Road", "Ray City", "GA", "31645")     # mailing address
 TAGLINE = "Simple, affordable, accessible telehealth in Georgia."
 
 STEPS = [
@@ -68,7 +73,7 @@ TREATS = ["Rashes", "Flu", "Strep throat", "Seasonal allergies", "Fever, aches a
 PRICES = [
     ("$65", "First visit", "Flat rate for new patients."),
     ("$45", "Every visit after", "Flat rate, no surprises."),
-    ("Copay", "With private insurance", "Pay your copay and ESE Telehealth bills your insurance. Anything insurance doesn't pay is billed to you."),
+    ("Copay", "With insurance", "We work with most major insurance plans. Pay your copay and ESE Telehealth bills your insurance. Anything insurance doesn't pay is billed to you."),
 ]
 
 QUOTES = [
@@ -114,7 +119,7 @@ FAQ_GENERAL = [
     ("Can I pay with a Health Savings Account?", "Not directly yet; we are working with several private payors to set this up. In most cases, once the claim is paid in full, your HSA can reimburse you for the visit."),
     ("What will I need for my virtual visit?", "A web camera, a microphone and internet access. You can also join from a phone or tablet."),
     ("Are medical records needed at the time of the visit?", "Yes. Your medical history, including previous illnesses and current medications, must be given to the provider at the time of the visit. If another provider referred you, we send them a copy of the visit record."),
-    ("If I have a question about a visit, who do I call?", f"Call ESE Telehealth at {PHONE_VISIT}, 8 AM to 5 PM Eastern. Nurse practitioners work on a rotation and can't be reached directly, but the nurse practitioner on rotation can pull up the case note and go over the diagnosis with you."),
+    ("If I have a question about a visit, who do I call?", f"Call ESE Telehealth at {PHONE_VISIT}, {HOURS}. Nurse practitioners work on a rotation and can't be reached directly, but the nurse practitioner on rotation can pull up the case note and go over the diagnosis with you."),
     ("Is the video visit recorded?", "No. The State Medical Board doesn't require it. In a school, a nurse or assistant is with the patient for the whole visit."),
     ("Can the provider prescribe medication?", "Yes. Providers can't prescribe controlled substances or dangerous drugs based only on an electronic visit."),
     ("How do I update my medical history?", "Update it online as often as needed, including new medications, allergies and diagnoses, just as you would for any doctor's office."),
@@ -133,6 +138,10 @@ FAQ_SCHOOL = [
     ("Can a parent bring a sick student to school to be seen?", "That is up to each school district. Where the district allows it, ESE Telehealth will see them."),
     ("What are peripherals, and how are they used?", "Peripherals are medical devices in participating schools: " + ", ".join(p.lower() for p in PERIPHERALS) + ". Over video, the nurse practitioner guides the school nurse or assistant in using them to examine the student, just like in a doctor's office."),
 ]
+
+
+HOME_FAQ = FAQ_GENERAL[3:7] + FAQ_SCHOOL[1:3]                  # shown on the home page (and in its FAQ code)
+SUPPORT_FAQ = [FAQ_GENERAL[4], FAQ_GENERAL[5], FAQ_GENERAL[8]]   # Support & Pay page
 
 
 # ---------------------------------------------------------------- Spanish (es/index.html)
@@ -155,17 +164,18 @@ TREATS_ES = ["Sarpullidos", "Gripe", "Infección de garganta por estreptococo", 
 PRICES_ES = [
     ("$65", "Primera consulta", "Tarifa fija para pacientes nuevos."),
     ("$45", "Cada consulta después", "Tarifa fija, sin sorpresas."),
-    ("Copago", "Con seguro privado", "Pague su copago y ESE Telehealth le factura a su seguro. Lo que el seguro no pague se le factura a usted."),
+    ("Copago", "Con seguro", "Trabajamos con la mayoría de los planes de seguro principales. Pague su copago y ESE Telehealth le factura a su seguro. Lo que el seguro no pague se le factura a usted."),
 ]
 FAQ_ES = [
     ("¿Qué es la telesalud?", "La telesalud usa computadoras, programas, cámaras médicas y telecomunicaciones para que los proveedores puedan evaluar, diagnosticar, examinar y tratar a los pacientes a distancia."),
     ("¿Cómo me inscribo en ESE Telehealth?", "Elija Portal del paciente en la parte superior de la página para registrarse. Siga las instrucciones para inscribirse y firmar los formularios de consentimiento. También puede completar los formularios en español y nuestro equipo lo llamará."),
     ("¿Quién atiende al paciente?", "Enfermeras practicantes certificadas, supervisadas por médicos y regidas por protocolos aprobados por la junta médica del estado. Cuando la situación lo requiere, uno de nuestros médicos puede estar disponible."),
     ("¿Cuánto cuesta?", "Hay dos opciones: una tarifa fija de $65 para pacientes nuevos y $45 después, o nos da los datos de su seguro privado, paga su copago y ESE Telehealth le factura al seguro. Lo que el seguro no pague se le factura al paciente."),
+    ("¿Hay ayuda con los copagos?", f"Sí. ESE tiene un programa de ayuda con los copagos que reduce lo que pagan de su bolsillo los pacientes que califican. Llame al {PHONE_VISIT} para preguntar."),
     ("¿Puedo pagar con una cuenta de ahorros para la salud (HSA)?", "Todavía no directamente; estamos trabajando con varias aseguradoras privadas para hacerlo posible. En la mayoría de los casos, cuando el reclamo se paga por completo, su HSA puede reembolsarle la consulta."),
     ("¿Qué necesito para mi consulta virtual?", "Una cámara web, un micrófono y acceso a internet. También puede conectarse desde un teléfono o una tableta."),
     ("¿Se necesitan registros médicos en el momento de la consulta?", "Sí. Debe darle al proveedor su historial médico, incluidas enfermedades anteriores y medicamentos actuales, en el momento de la consulta. Si otro proveedor lo refirió, le enviamos una copia del registro de la consulta."),
-    ("Si tengo una pregunta sobre una consulta, ¿a quién llamo?", f"Llame a ESE Telehealth al {PHONE_VISIT}, de 8 a. m. a 5 p. m., hora del Este. Las enfermeras practicantes trabajan por turnos y no se les puede llamar directamente, pero la enfermera practicante de turno puede revisar la nota del caso y explicarle el diagnóstico."),
+    ("Si tengo una pregunta sobre una consulta, ¿a quién llamo?", f"Llame a ESE Telehealth al {PHONE_VISIT}, {HOURS_ES}. Las enfermeras practicantes trabajan por turnos y no se les puede llamar directamente, pero la enfermera practicante de turno puede revisar la nota del caso y explicarle el diagnóstico."),
     ("¿Se graba la consulta por video?", "No. La Junta Médica del Estado no lo exige. En una escuela, una enfermera o un asistente acompaña al paciente durante toda la consulta."),
     ("¿El proveedor puede recetar medicamentos?", "Sí. Los proveedores no pueden recetar sustancias controladas ni medicamentos peligrosos basándose solo en una consulta electrónica."),
     ("¿Cómo se mantienen seguros los registros médicos?", "Nuestro programa de registros médicos electrónicos cumple con HIPAA y está protegido con contraseña en todo momento. Solo las personas certificadas en HIPAA que tienen acceso pueden abrir los registros."),
@@ -226,6 +236,11 @@ def ed(key, label, kind=""):
     return f' data-ese-edit="{key}" data-ese-label="{E(label)}"' + (f' data-ese-kind="{kind}"' if kind else "")
 
 
+def hours_span(lang="en"):
+    """Office hours as an editable part (key "hours", same on every page; the Spanish page has its own value)."""
+    return f'<span{ed("hours", "Office hours")}>{HOURS_ES if lang == "es" else HOURS}</span>'
+
+
 def faq_key(q):
     return "faq-" + re.sub(r"[^a-z0-9]+", "-", q.lower()).strip("-")[:48]
 
@@ -242,6 +257,10 @@ LOOKS = {
         "fonts": "family=Outfit:wght@500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700",
         "logo": "logo.png",
         "hero": "illustration",
+        # ESE blue palette (Dec 20): the illustration's yellow, green and peach become blues from the logo.
+        "svg": {"#dfecf8": "#dce8f6", "#fdf1d8": "#dce8f6", "#f5b942": "#8db3e0", "#1f4f8f": "#173a63", "#3a6fb5": "#24579a",
+                "#eef5fb": "#f3f7fc", "#f6dccd": "#bcd5f2", "#152238": "#1b2635", "#4f9d7e": "#4478bb", "#e2f2ea": "#dce8f6",
+                "#e58a6a": "#4478bb", "#9a6a0a": "#173a63", "#4b5b72": "#525e6e"},
     },
     2: {
         "name": "Clinic Clean",
@@ -326,9 +345,9 @@ details[open] summary::after{transform:rotate(45deg)}
 .cols2{columns:2;column-gap:40px}@media (max-width:640px){.cols2{columns:1}}
 .cols2 li{break-inside:avoid;margin-bottom:10px}
 .faq-top{padding-top:8px;padding-bottom:0}section.faq-sec{padding-top:44px;padding-bottom:44px}
-@media (min-width:901px){.faq-sec .split>div:first-child{position:sticky;top:120px}}.crisis{background:#fff4f2;border:2px solid #c2410c;color:#5b1a06;border-radius:14px;padding:14px 18px;font-size:1.02rem}
+@media (min-width:901px){.faq-sec .split>div:first-child{position:sticky;top:120px}}.crisis-box{background:#fff;border:2px solid #b42318;border-left-width:8px;color:#1b2635;border-radius:14px;padding:14px 18px;font-size:1.02rem}
 .site-notice{background:#fff3cd;color:#4a3606;border-bottom:1px solid #e0b64a;text-align:center;padding:10px 16px;font-weight:700}.site-notice[hidden]{display:none}
-.crisis a{color:#9a3412;font-weight:800}.staff-note{background:#fff7d6;border:1px dashed #a16207;color:#4a3606;border-radius:12px;padding:12px 16px;font-size:.92rem;margin:14px 0 0}
+.crisis-box a{color:#b42318;font-weight:800}.staff-note{background:#fff7d6;border:1px dashed #a16207;color:#4a3606;border-radius:12px;padding:12px 16px;font-size:.92rem;margin:14px 0 0}
 .faq-tools{margin:26px 0 0}.faq-tools label{display:block;font-weight:700;margin-bottom:6px}
 .faq-tools input{width:100%;max-width:520px;font:inherit;padding:12px 14px;border:2px solid #8aa0b8;border-radius:12px;background:#fff;color:inherit}
 .faq-count{min-height:1.4em;margin:6px 0 0;font-size:.92rem}.faq-topics ul{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px}
@@ -598,6 +617,43 @@ TAIL_CSS = """
 @media (max-width:640px){.btn{white-space:normal;text-align:center;padding-block:.6em}.topline{font-size:.8rem}.topline .wrap{flex-wrap:nowrap}.hero-art .sticker{left:4px}.topline .q{display:none}.topline .wrap{justify-content:space-between}.hdr-actions .btn-primary{padding:0 1em}section{padding:56px 0}}
 """
 
+# ESE blue palette (John, Dec 20 2026: "go with the blue"), the same values as the ESE Mental Health and Ambassadors
+# sites (ese-dashboard public/tech/homepage-preview, its :root + "/* ESE blue palette */" block). Added on top of
+# Look 1 for the live site only, so the archived looks keep their own colors. No gold, green or peach; crisis red
+# is only for the 988 bar.
+#   logo blue #4478BB · logo gray #707171 · navy #173A63 (headings, bars) · deep blue #24579A (buttons, links, focus)
+#   sky #8DB3E0 (on navy only) · mist #DCE8F6 (cards) · wash #F3F7FC (alternate sections) · ink #1B2635 (text)
+#   slate #525E6E (secondary text, 5.3:1 on mist) · line #D5DEE9 (borders) · crisis red #B42318 (988 bar)
+BLUE_CSS = """
+/* ESE blue palette (Dec 20, leadership): logo blue #4478BB + logo gray #707171 */
+:root{--ice:#f3f7fc;--ice2:#dce8f6;--sky:#c9def3;--blue:#24579a;--blued:#173a63;--ink:#1b2635;--ink2:#525e6e;--sun:#8db3e0;--sunsoft:#dce8f6;--leaf:#4478bb;--leafsoft:#dce8f6;--peach:#dce8f6;--logo:#4478bb;--gray:#707171;--line:#d5dee9;--red:#b42318}
+:focus-visible{outline-color:#24579a}
+h1,h2{color:var(--blued)}.band h2,.price.hl h3,.quote:nth-child(2) h3,footer.site h2{color:#fff}
+.chip::before{background:var(--logo)}
+.hero h1 .u{background:none}
+.badges .ic,.ticks li::before{color:var(--logo);background:var(--logo)}.badges .ic{background:none}
+.step:nth-child(2) .n{background:var(--ice2);color:var(--blued);box-shadow:0 4px 0 #bcd5f2}
+.step:nth-child(3) .n{background:var(--blued);box-shadow:0 4px 0 #0f2744}.step:nth-child(4) .n{background:var(--blue);box-shadow:0 4px 0 var(--blued)}
+.card .tile,.card:nth-child(3n+2) .tile,.card:nth-child(3n) .tile{background:var(--ice2);color:var(--blued)}
+.quote::before{color:var(--logo)}.quote:nth-child(2)::before{color:#fff}
+.news small{color:var(--blue)}
+.es{background:var(--ice2)}
+.video-tile i{background:var(--ice2);color:var(--blued)}
+.band .btn-ghost{box-shadow:0 6px 0 #0f2744}
+.site-notice{background:var(--ice2);color:var(--blued);border-bottom:1px solid var(--line)}
+.faq-topics a{border-color:var(--line)}.faq-tools input{border-color:var(--gray)}
+.plans{background:#fff;border-radius:22px;padding:22px 26px;margin-top:22px;border:1px solid var(--line)}.plans h3{color:var(--blued);margin-bottom:6px}.plans p{margin:.3em 0 0;color:var(--ink2)}
+/* 988 bar (every page; short version on phones) */
+.crisis{background:var(--red);color:#fff;font-size:.92rem}
+.crisis .wrap{display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:center;align-items:center;padding:7px 0;text-align:center}
+.crisis a{color:#fff;font-weight:800}
+@media (max-width:560px){.crisis{font-size:.82rem}.crisis .wrap{padding:4px 0;gap:2px 10px}.crisis .cr-long{display:none}}
+footer.site{background:var(--ink);color:#b8c4d6}footer.site a{color:#dbe4f0}footer.site a:hover{color:#fff}.legal{border-color:#2b3a52;color:#b8c4d6}
+footer.site address{font-style:normal}
+footer.site p a,footer.site .legal a{text-decoration:underline;text-underline-offset:2px}
+.foot-grid{grid-template-columns:1.3fr 1fr 1fr 1.15fr 1.15fr;gap:28px}@media (max-width:1000px){.foot-grid{grid-template-columns:1fr 1fr}}@media (max-width:480px){.foot-grid{grid-template-columns:1fr}}
+"""
+
 CSS[4] = CSS[1] + """
 :root{--ice:#fff8ec;--ice2:#fdecc8;--sky:#f3d9a4;--sunsoft:#fde3b0}
 body{background:var(--ice)}
@@ -656,12 +712,19 @@ def header(look, cur, lang="en"):
     if es:
         top = (f'<span><span class="q">¿Preguntas? ¿Necesita ayuda? </span>Llámenos al <a href="{tel(PHONE)}"{ed("phone-main", "Main phone (top bar and footer)", "phone")}>{PHONE}</a></span>'
                '<a class="lang" href="index.html" hreflang="en" lang="en">English</a>')
-        home, home_alt, portal, start, menu, skip = "es/index.html", "Inicio de ESE Telehealth", "Portal del paciente", ("#empezar", "Comenzar"), "Menú", "Saltar al contenido"
+        home, home_alt, portal, start, menu, skip = "es/index.html", "Inicio de ESE Telehealth", "Portal del paciente", ("#empezar", "Reservar una consulta"), "Menú", "Saltar al contenido"
     else:
         top = (f'<span><span class="q">Questions? Need support? </span>Call us at <a href="{tel(PHONE)}"{ed("phone-main", "Main phone (top bar and footer)", "phone")}>{PHONE}</a></span>'
                '<a class="lang" href="es/index.html" hreflang="es" lang="es">Español</a>')
-        home, home_alt, portal, start, menu, skip = "index.html", "ESE Telehealth home", "Patient Portal", ("start.html", "Get Started"), "Menu", "Skip to content"
+        home, home_alt, portal, start, menu, skip = "index.html", "ESE Telehealth home", "Patient Portal", ("start.html", "Book a visit"), "Menu", "Skip to content"
+    if es:
+        crisis = ('<div class="crisis" role="region" aria-label="Ayuda en una crisis"><div class="wrap"><span>¿En una crisis? Llame o envíe un mensaje de texto al <a href="tel:988">988</a>'
+                  '<span class="cr-long"> (Línea de Prevención del Suicidio y Crisis)</span>, a cualquier hora.</span><span>En una emergencia, llame al <a href="tel:911">911</a>.</span></div></div>')
+    else:
+        crisis = ('<div class="crisis" role="region" aria-label="Crisis help"><div class="wrap"><span>In a crisis? Call or text <a href="tel:988">988</a>'
+                  '<span class="cr-long"> (Suicide &amp; Crisis Lifeline)</span>, any time.</span><span>In an emergency, call <a href="tel:911">911</a>.</span></div></div>')
     return f"""<a class="skip" href="#main">{skip}</a>
+{crisis}
 <div class="topline" role="region" aria-label="{'Contacto rápido' if es else 'Quick contact'}"><div class="wrap">{top}</div></div>
 <div class="site-notice" role="region" aria-label="{'Aviso' if es else 'Notice'}"{ed("notice", "Notice banner at the top of every page (leave empty to hide)", "notice")} hidden></div>
 <header class="site"><div class="wrap bar">
@@ -675,20 +738,24 @@ def header(look, cur, lang="en"):
 def footer(look, lang="en"):
     lk = LOOKS[look]
     if lang == "es":
-        cols = f"""<div><h2>Pacientes</h2><ul><li><a href="#empezar">Comenzar</a></li><li>{a(L['portal'], 'Portal del paciente')}</li><li>{a(L['quickpay'], 'Pagar una factura (Quick Pay)')}</li><li>{a(L['spanish'], 'Formularios en español')}</li><li><a href="#preguntas">Preguntas frecuentes</a></li></ul></div>
+        cols = f"""<div><h2>Pacientes</h2><ul><li><a href="#empezar">Reservar una consulta</a></li><li>{a(L['portal'], 'Portal del paciente')}</li><li>{a(L['quickpay'], 'Pagar una factura (Quick Pay)')}</li><li>{a(L['spanish'], 'Formularios en español')}</li><li><a href="#preguntas">Preguntas frecuentes</a></li></ul></div>
 <div><h2>Socios</h2><ul><li><a href="schools.html" hreflang="en">Telesalud para escuelas (en inglés)</a></li><li><a href="business.html" hreflang="en">Telesalud para empresas (en inglés)</a></li><li>{a(L['mh_es'], 'ESE Mental Health en español')}</li></ul></div>
-<div><h2>Contacto</h2><ul><li><a href="{tel(PHONE)}"{ed("phone-main", "Main phone (top bar and footer)", "phone")}>{PHONE}</a></li><li><a href="{tel(PHONE_VISIT)}"{ed("phone-visit", "Visit and billing questions phone", "phone")}>{PHONE_VISIT}</a></li><li>Fax {FAX}</li><li><a href="mailto:{EMAIL}"{ed("email", "Contact email", "email")}>{EMAIL}</a></li><li><a href="index.html" hreflang="en" lang="en">This page in English</a></li></ul></div>"""
-        tag, place = TAGLINE_ES, "Ray City, Georgia"
-        legal = "© 2026 ESE Telehealth. Todos los derechos reservados. Si cree que tiene una emergencia médica, llame al 911."
+<div><h2>Contacto</h2><ul><li><a href="{tel(PHONE)}"{ed("phone-main", "Main phone (top bar and footer)", "phone")}>{PHONE}</a></li><li><a href="{tel(PHONE_VISIT)}"{ed("phone-visit", "Visit and billing questions phone", "phone")}>{PHONE_VISIT}</a></li><li>Fax {FAX}</li><li><a href="mailto:{EMAIL}"{ed("email", "Contact email", "email")}>{EMAIL}</a></li><li><a href="index.html" hreflang="en" lang="en">This page in English</a></li></ul></div>
+<div><h2>Visítenos o escríbanos</h2><address>Oficina: {OFFICE[0]}<br>{OFFICE[1]}, {OFFICE[2]} {OFFICE[3]}<br><br>Correo postal: {MAIL[0]}<br>{MAIL[1]}, {MAIL[2]} {MAIL[3]}</address><p style="margin:10px 0 0">Horario de oficina: {hours_span("es")}</p></div>"""
+        tag = TAGLINE_ES
+        sister = f'ESE Telehealth es la práctica médica de ESE. Para terapia, visite nuestra práctica hermana {a(L["mh_es"], "ESE Mental Health")}.'
+        legal = '© 2026 ESE Telehealth. Todos los derechos reservados. En una crisis, llame o envíe un mensaje de texto al <a href="tel:988">988</a>. Si cree que tiene una emergencia médica, llame al <a href="tel:911">911</a>.'
     else:
-        cols = f"""<div><h2>Patients</h2><ul><li><a href="start.html">Get Started</a></li><li>{a(L['portal'], 'Patient Portal')}</li><li>{a(L['quickpay'], 'Quick Pay')}</li><li><a href="es/index.html" hreflang="es" lang="es">En español</a></li><li><a href="faq.html">FAQ</a></li></ul></div>
+        cols = f"""<div><h2>Patients</h2><ul><li><a href="start.html">Book a visit</a></li><li>{a(L['portal'], 'Patient Portal')}</li><li>{a(L['quickpay'], 'Quick Pay')}</li><li><a href="es/index.html" hreflang="es" lang="es">En español</a></li><li><a href="faq.html">FAQ</a></li></ul></div>
 <div><h2>Partners</h2><ul><li><a href="schools.html">Telehealth for Schools</a></li><li><a href="business.html">Telehealth for Businesses</a></li><li>{a(L['mh'], 'ESE Mental Health')}</li></ul></div>
-<div><h2>Contact</h2><ul><li><a href="{tel(PHONE)}"{ed("phone-main", "Main phone (top bar and footer)", "phone")}>{PHONE}</a></li><li><a href="{tel(PHONE_VISIT)}"{ed("phone-visit", "Visit and billing questions phone", "phone")}>{PHONE_VISIT}</a></li><li>Fax {FAX}</li><li><a href="mailto:{EMAIL}"{ed("email", "Contact email", "email")}>{EMAIL}</a></li></ul></div>"""
-        tag, place = TAGLINE, "Ray City, Georgia"
-        legal = "© 2026 ESE Telehealth. All rights reserved. If you think you're having a medical emergency, call 911."
+<div><h2>Contact</h2><ul><li><a href="{tel(PHONE)}"{ed("phone-main", "Main phone (top bar and footer)", "phone")}>{PHONE}</a></li><li><a href="{tel(PHONE_VISIT)}"{ed("phone-visit", "Visit and billing questions phone", "phone")}>{PHONE_VISIT}</a></li><li>Fax {FAX}</li><li><a href="mailto:{EMAIL}"{ed("email", "Contact email", "email")}>{EMAIL}</a></li></ul></div>
+<div><h2>Visit or write</h2><address>Office: {OFFICE[0]}<br>{OFFICE[1]}, {OFFICE[2]} {OFFICE[3]}<br><br>Mail: {MAIL[0]}<br>{MAIL[1]}, {MAIL[2]} {MAIL[3]}</address><p style="margin:10px 0 0">Office hours: {hours_span()}</p></div>"""
+        tag = TAGLINE
+        sister = f'ESE Telehealth is the medical practice of ESE. For therapy, see our sister practice {a(L["mh"], "ESE Mental Health")}.'
+        legal = '© 2026 ESE Telehealth. All rights reserved. In a crisis, call or text <a href="tel:988">988</a>. If you think you\'re having a medical emergency, call <a href="tel:911">911</a>.'
     return f"""<footer class="site"><div class="wrap">
 <div class="foot-grid">
-<div><span class="foot-logo"><img src="assets/{lk['logo']}" alt="ESE Telehealth" width="800" height="382"></span><p style="margin:16px 0 0;max-width:30ch">{tag}</p><p style="margin:10px 0 0">{place}</p></div>
+<div><span class="foot-logo"><img src="assets/{lk['logo']}" alt="ESE Telehealth" width="800" height="382"></span><p style="margin:16px 0 0;max-width:30ch">{tag}</p><p style="margin:10px 0 0;max-width:34ch">{sister}</p></div>
 {cols}
 </div>
 <div class="legal">{legal}</div>
@@ -707,9 +774,12 @@ PAGE_PATHS = {"index.html": "/", "care.html": "/care", "schools.html": "/schools
               "start.html": "/start", "support.html": "/support", "faq.html": "/faq",
               "es/index.html": "/es/"}
 
+OPEN_HOURS = {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+              "opens": "08:00", "closes": "17:00"}   # = HOURS (Eastern time)
+
 ORG = {
     "@context": "https://schema.org",
-    "@type": "MedicalOrganization",
+    "@type": "MedicalClinic",
     "@id": SITE_URL + "/#org",
     "name": "ESE Telehealth",
     "url": SITE_URL + "/",
@@ -720,14 +790,19 @@ ORG = {
     "telephone": "+1-" + PHONE,
     "faxNumber": "+1-" + FAX,
     "email": EMAIL,
-    "address": {"@type": "PostalAddress", "addressLocality": "Ray City", "addressRegion": "GA", "addressCountry": "US"},
+    "address": [
+        {"@type": "PostalAddress", "name": "Office", "streetAddress": OFFICE[0], "addressLocality": OFFICE[1], "addressRegion": OFFICE[2], "postalCode": OFFICE[3], "addressCountry": "US"},
+        {"@type": "PostalAddress", "name": "Mailing address", "streetAddress": MAIL[0], "addressLocality": MAIL[1], "addressRegion": MAIL[2], "postalCode": MAIL[3], "addressCountry": "US"},
+    ],
+    "openingHoursSpecification": [OPEN_HOURS],
+    "priceRange": "$45–$65",
     "areaServed": {"@type": "State", "name": "Georgia"},
     "availableLanguage": ["English", "Spanish"],
     "medicalSpecialty": ["PrimaryCare"],
-    "isAcceptedPaymentMethod": "Private health insurance, or a flat rate of $65 for a new patient visit and $45 for later visits",
+    "isAcceptedPaymentMethod": "Most major health insurance plans (the patient pays the copay), or a flat rate of $65 for the first visit and $45 for later visits",
     "contactPoint": [
         {"@type": "ContactPoint", "telephone": "+1-" + PHONE, "contactType": "customer service", "areaServed": "US-GA", "availableLanguage": ["English", "Spanish"]},
-        {"@type": "ContactPoint", "telephone": "+1-" + PHONE_VISIT, "contactType": "technical support", "areaServed": "US-GA"},
+        {"@type": "ContactPoint", "telephone": "+1-" + PHONE_VISIT, "contactType": "customer support", "description": "Support and questions about a visit", "areaServed": "US-GA", "hoursAvailable": OPEN_HOURS},
     ],
     "sameAs": [L["mh"]],
 }
@@ -753,6 +828,10 @@ def page(look, cur, title, desc, body, lang="en"):
         ld.append(faq_ld([(q, plain(ans)) for q, ans in faq_page_items()]))
     elif cur == "schools.html":
         ld.append(faq_ld(FAQ_SCHOOL))
+    elif cur == "index.html":
+        ld.append(faq_ld(HOME_FAQ))
+    elif cur == "support.html":
+        ld.append(faq_ld(SUPPORT_FAQ))
     if cur not in ("index.html", "es/index.html"):
         ld.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE_URL + "/"},
@@ -774,8 +853,9 @@ def page(look, cur, title, desc, body, lang="en"):
 <meta property="og:type" content="website"><meta property="og:site_name" content="ESE Telehealth">{'<meta property="og:locale" content="es_US">' if lang == "es" else ""}
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{SITE_URL}/assets/hero.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1f4f8f">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="807"><meta property="og:image:alt" content="{'Un estudiante en una consulta por video en una computadora portátil' if lang == 'es' else 'A student joining a video visit on a laptop'}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{SITE_URL}/assets/hero.jpg">
+<meta name="theme-color" content="#173A63">
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?{lk['fonts']}&display=swap" rel="stylesheet">
@@ -886,7 +966,7 @@ def hero(look):
     kind = LOOKS[look]["hero"]
     badges = f'<div class="badges"><span>{icon("shield")}100% HIPAA compliant</span><span>{icon("clock")}Seen within about 2 hours</span><span>{icon("card")}Insurance or flat rate</span></div>'
     lead = "Skip the trip to the doctor's office. See a board-certified nurse practitioner by video from your phone, tablet or computer, for everyday illness, checkups and more."
-    ctas = f'<div class="ctas"><a class="btn btn-primary" href="start.html">Get Started{icon("arrow")}</a>{a(L["spanish"], "Formularios en español", "btn btn-ghost")}</div>'
+    ctas = f'<div class="ctas"><a class="btn btn-primary" href="start.html">Book a visit{icon("arrow")}</a>{a(L["spanish"], "Formularios en español", "btn btn-ghost")}</div>'
     if kind == "illustration":
         art = hero_illustration()
         for a_, b_ in LOOKS[look].get("svg", {}).items():
@@ -933,7 +1013,7 @@ def home(look):
     body += f"""<section id="how"><div class="wrap">{how_wrap_open}
 {sec_head('How it works', 'Getting started is simple.', 'Easy access to quality healthcare in four steps.')}
 {steps_html()}
-<div class="ctas" style="margin-top:36px"><a class="btn btn-primary" href="start.html">Schedule your visit{icon('arrow')}</a>{video_tile(L['video'], 'Watch our 1-minute explainer')}</div>
+<div class="ctas" style="margin-top:36px"><a class="btn btn-primary" href="start.html">Book a visit{icon('arrow')}</a>{video_tile(L['video'], 'Watch our 1-minute explainer')}</div>
 {how_wrap_close}</div></section>
 <section{alt}><div class="wrap">
 {sec_head('Our services', 'Care for everyday life.', 'From general medical issues and acute care to mental health and therapy, our certified team helps you from wherever you are most comfortable.')}
@@ -942,6 +1022,8 @@ def home(look):
 <section class="pricing{dark}" id="prices"><div class="wrap">
 {sec_head('Pricing', 'Simple, honest pricing.', 'Two ways to pay. Choose what works for you.')}
 {prices_html()}
+<div class="plans"><h3>Insurance plans we take</h3><p{ed("insurance-plans", "Insurance plans we take (ESE Telehealth list)", "long")}>We work with most major insurance plans. Call {PHONE_VISIT} and we will check whether we are in network with your plan.</p>
+<p>Need help with a copay? ESE has a copay assistance program. Ask our team when you call.</p></div>
 <p style="margin:22px 0 0">Have a bill? {a(L['quickpay'], 'Pay it online with Quick Pay', 'more', 'arrow')}</p>
 </div></section>
 {cta_band('Looking for ESE Telehealth for your school?', 'We put a nurse practitioner a video call away from your school nurse, with the equipment, training and support to run it.', ('schools.html', 'How we help schools'), (L['demo'], 'Request a demo'))}
@@ -952,7 +1034,7 @@ def home(look):
 <section{alt}><div class="wrap">
 <div class="split" style="align-items:start">
 <div>{sec_head('Questions', 'Frequently asked questions.', 'Quick answers for patients and parents.')}<a class="btn btn-ghost" href="faq.html">See all questions</a></div>
-{faq_html(FAQ_GENERAL[3:7] + FAQ_SCHOOL[1:3], open_first=True)}
+{faq_html(HOME_FAQ, open_first=True)}
 </div></div></section>
 <section><div class="wrap">
 {sec_head('News & insights', 'From ESE Telehealth.')}
@@ -991,7 +1073,7 @@ def care(look):
 <div class="ctas">{a(L['therapy'], 'Start a therapy visit', 'btn btn-primary', 'arrow')}{a(L['mh'], 'Visit ESE Mental Health', 'btn btn-ghost')}</div></div>
 <div class="panel"><h3 style="margin-bottom:14px">What you need for a visit</h3><ul class="ticks"><li>A web camera</li><li>A microphone</li><li>Internet access</li><li>Or just your phone or tablet</li></ul></div>
 </div></section>
-{cta_band('Ready to schedule your appointment?', 'Fill out our form and we will call you, usually in under 10 minutes.', ('start.html', 'Get started now'))}
+{cta_band('Ready to schedule your appointment?', 'Fill out our form and we will call you, usually in under 10 minutes.', ('start.html', 'Book a visit'))}
 {es_band()}"""
     return page(look, "care.html", "Acute Care & Family Medicine | ESE Telehealth",
                 "Telehealth for flu, strep throat, rashes, allergies, minor injuries and more, plus preventive family medicine.", body)
@@ -1031,7 +1113,8 @@ def schools(look):
 <div>{sec_head('School FAQ', 'Questions from parents and staff.')}</div>
 {faq_html(FAQ_SCHOOL, open_first=True)}
 </div></section>
-{cta_band('Want to see a demo?', 'See how ESE Telehealth works in a school nurse\'s office.', (L['demo'], 'Request a demo'), ('start.html', 'Get started as a patient'))}"""
+{cta_band('$20,000 for student mental telehealth', "Georgia's FY2026 budget (HB 68) gives every public middle and high school $20,000 for student mental telehealth. Our sister practice ESE Mental Health is included on GaDOE's Telehealth Vendor List for Student Mental Health Services and puts licensed therapists a video call away from your students, and your teachers too.", (L['mh'], 'See ESE Mental Health for schools'))}
+{cta_band('Want to see a demo?', 'See how ESE Telehealth works in a school nurse\'s office.', (L['demo'], 'Request a demo'), ('start.html', 'Book a visit as a patient'))}"""
     return page(look, "schools.html", "Telehealth for Schools | ESE Telehealth",
                 "Turn-key school telehealth for Georgia: equipment, white-glove installation, training, 24/7 tech support and live access to a nurse practitioner.", body)
 
@@ -1043,7 +1126,7 @@ def business(look):
     body += f"""<section><div class="wrap split">
 <div><span class="chip">Healthcare savings for you</span><h2 style="margin:14px 0 16px">Reduce absenteeism and give better care.</h2>
 <p style="font-size:1.08rem">With 24/7 access to board-certified doctors and nurse practitioners, your employees get the care they need any time, anywhere. That means fewer sick days, healthier employees, and savings for you and your team.</p>
-<div class="ctas">{a(L['demo'], 'Schedule a demo', 'btn btn-primary', 'arrow')}<a class="btn btn-ghost" href="start.html">Get started</a></div></div>
+<div class="ctas">{a(L['demo'], 'Schedule a demo', 'btn btn-primary', 'arrow')}<a class="btn btn-ghost" href="start.html">Book a visit</a></div></div>
 <div class="panel"><h3 style="margin-bottom:14px">Why ESE Telehealth?</h3><ul class="ticks"><li>No insurance claims. No deductibles.</li><li>A custom plan built around your business</li><li>Equipment installed onsite, with tech support</li><li>A nurse to talk to after work hours</li></ul></div>
 </div></section>
 <section{alt}><div class="wrap">
@@ -1082,7 +1165,7 @@ def support(look):
                      "Our tech support team is standing by 24/7 to make sure your telehealth visit goes smoothly. Contact us with any visit, IT, insurance or billing question.")
     body += f"""<section><div class="wrap">
 <div class="grid g2">
-<a class="contact-card" href="{tel(PHONE_VISIT)}"><span class="tile">{icon('phone')}</span><span><small>Support, and questions about a visit (8 AM to 5 PM Eastern)</small><b>{PHONE_VISIT}</b></span></a>
+<a class="contact-card" href="{tel(PHONE_VISIT)}"><span class="tile">{icon('phone')}</span><span><small>Support, and questions about a visit ({hours_span()})</small><b>{PHONE_VISIT}</b></span></a>
 <a class="contact-card" href="{tel(PHONE)}"><span class="tile">{icon('phone')}</span><span><small>General questions</small><b>{PHONE}</b></span></a>
 <a class="contact-card" href="mailto:{EMAIL}"><span class="tile">{icon('mail')}</span><span><small>Email us</small><b>{EMAIL}</b></span></a>
 <div class="contact-card"><span class="tile">{icon('fax')}</span><span><small>Fax</small><b>{FAX}</b></span></div>
@@ -1095,7 +1178,7 @@ def support(look):
 </div></div></section>
 <section style="padding-top:0"><div class="wrap split" style="align-items:start">
 <div>{sec_head('Billing', 'How payment works.')}</div>
-{faq_html([FAQ_GENERAL[4], FAQ_GENERAL[5], FAQ_GENERAL[8]], open_first=True)}
+{faq_html(SUPPORT_FAQ, open_first=True)}
 </div></section>
 {es_band()}"""
     return page(look, "support.html", "Support & Quick Pay | ESE Telehealth", "24/7 support by phone or email, and pay a bill online with Quick Pay.", body)
@@ -1113,7 +1196,7 @@ def faq_fill(text):
                .replace("{PRICES}", 'Our self-pay rates are on <a href="index.html#prices">our home page</a>')
                .replace("{PAY}", a(L["quickpay"], "Quick Pay"))
                .replace("{CRISIS}", 'call or text <a href="tel:988">988</a>')
-               .replace("{HOURS}", f'<span{ed("hours", "Office hours (8 AM to 5 PM Eastern)")}>8 AM to 5 PM Eastern</span>'))
+               .replace("{HOURS}", hours_span()))
     # {CALL} opens a sentence ("{CALL} and ...") or sits inside one ("please {CALL} to ...")
     out = re.sub(r"(^|[.!?] )\{CALL\}", lambda m: m.group(1) + call[0].upper() + call[1:], out)
     return out.replace("{CALL}", call)
@@ -1143,10 +1226,10 @@ def faq_rich(items):
 def faq(look):
     alt = ' class="alt"' if look == 2 else (' class="white"' if look == 3 else "")
     body = page_hero("Frequently asked questions", "Questions? We have answers.",
-                     f"Can't find yours? Call <a href=\"{tel(PHONE_VISIT)}\" style=\"font-weight:700\">{PHONE_VISIT}</a> (<span{ed("hours", "Office hours (8 AM to 5 PM Eastern)")}>8 AM to 5 PM Eastern</span>) or email <a href=\"mailto:{EMAIL}\" style=\"font-weight:700\">{EMAIL}</a>.")
+                     f"Can't find yours? Call <a href=\"{tel(PHONE_VISIT)}\" style=\"font-weight:700\">{PHONE_VISIT}</a> ({hours_span()}) or email <a href=\"mailto:{EMAIL}\" style=\"font-weight:700\">{EMAIL}</a>.")
     topics = [(s_["id"], s_["title"]) for s_ in PATIENT_FAQ] + [("about", "About ESE Telehealth"), ("school", "Sick visits at school")]
     body += f"""<section class="faq-top"><div class="wrap">
-<div class="crisis" role="note" aria-label="Crisis help"><b>In a crisis?</b> Call or text <a href="tel:988">988</a>, the Suicide &amp; Crisis Lifeline, any time. If you are in immediate danger, call <a href="tel:911">911</a>.</div>
+<div class="crisis-box" role="note" aria-label="Crisis help"><b>In a crisis?</b> Call or text <a href="tel:988">988</a>, the Suicide &amp; Crisis Lifeline, any time. If you are in immediate danger, call <a href="tel:911">911</a>.</div>
 {staff_note('page')}{staff_note('unanswered')}
 <div class="faq-tools"><label for="faqSearch">Search the questions</label><input id="faqSearch" type="search" placeholder="Try refill, copay, ADHD, school excuse" autocomplete="off"><p id="faqCount" class="faq-count" aria-live="polite"></p></div>
 <nav class="faq-topics" aria-label="Question topics"><ul>{''.join(f'<li><a href="#{i}">{E(t)}</a></li>' for i, t in topics)}</ul></nav>
@@ -1167,7 +1250,7 @@ def faq(look):
 {faq_html(FAQ_SCHOOL)}
 </div></section>
 <p id="faqNone" class="wrap faq-none" hidden>No questions match. Try another word, or call <a href="{tel(PHONE_VISIT)}">{PHONE_VISIT}</a>.</p>
-{cta_band('Ready to schedule your appointment?', 'Fill out our form and we will call you, usually in under 10 minutes.', ('start.html', 'Get started now'))}
+{cta_band('Ready to schedule your appointment?', 'Fill out our form and we will call you, usually in under 10 minutes.', ('start.html', 'Book a visit'))}
 <script>
 (function () {{
   var box = document.getElementById("faqSearch"), count = document.getElementById("faqCount"), none = document.getElementById("faqNone");
@@ -1228,6 +1311,8 @@ def home_es(look):
 <section id="precios" class="pricing{dark}"><div class="wrap">
 {sec_head('Precios', 'Precios sencillos y honestos.', 'Dos formas de pagar. Elija la que más le convenga.')}
 {prices}
+<div class="plans"><h3>Planes de seguro que aceptamos</h3><p{ed("insurance-plans", "Insurance plans we take (ESE Telehealth list)", "long")}>Trabajamos con la mayoría de los planes de seguro principales. Llame al {PHONE_VISIT} y verificaremos si estamos dentro de la red de su plan.</p>
+<p>¿Necesita ayuda con un copago? ESE tiene un programa de ayuda con los copagos. Pregunte a nuestro equipo cuando llame.</p></div>
 </div></section>
 <section id="empezar"><div class="wrap">
 {sec_head('Comenzar', '¿Cómo podemos ayudarle hoy?', f'Elija la opción que le corresponda. ¿Preguntas? Llame al <a href="{tel(PHONE)}" style="font-weight:700">{PHONE}</a>.')}
@@ -1238,7 +1323,7 @@ def home_es(look):
 <a class="choice" href="{L['otherforms']}" target="_blank" rel="noopener" hreflang="en"><span class="tile">{icon('file')}</span><h3>Otros formularios médicos</h3><p>Formularios que nuestro personal le pidió llenar. Están en inglés; llámenos si necesita ayuda.</p><span class="more">Abrir otros formularios{icon('arrow')}</span></a>
 </div></div></section>
 <section id="pagar" style="padding-top:0"><div class="wrap"><div class="band">
-<div><h2>Ayuda y pagos</h2><p style="font-size:1.1rem;margin:.6em 0 0">¿Preguntas sobre una consulta, su seguro o una factura? Llame al <a href="{tel(PHONE_VISIT)}" style="color:#fff;font-weight:700">{PHONE_VISIT}</a> (de 8 a. m. a 5 p. m., hora del Este) o escriba a <a href="mailto:{EMAIL}" style="color:#fff;font-weight:700">{EMAIL}</a>. Pague su factura en línea con Quick Pay.</p></div>
+<div><h2>Ayuda y pagos</h2><p style="font-size:1.1rem;margin:.6em 0 0">¿Preguntas sobre una consulta, su seguro o una factura? Llame al <a href="{tel(PHONE_VISIT)}" style="color:#fff;font-weight:700">{PHONE_VISIT}</a> ({hours_span("es")}) o escriba a <a href="mailto:{EMAIL}" style="color:#fff;font-weight:700">{EMAIL}</a>. Pague su factura en línea con Quick Pay.</p></div>
 <div class="ctas" style="margin-top:0">{a(L['quickpay'], 'Pagar una factura', 'btn btn-primary', 'arrow')}{a(L['portal'], 'Portal del paciente', 'btn btn-ghost')}</div>
 </div></div></section>
 <section id="preguntas"{alt}><div class="wrap split" style="align-items:start">
@@ -1304,7 +1389,7 @@ def clean_links(html_text):
 def not_found(look):
     body = page_hero("Page not found", "We couldn't find that page.",
                      f"It may have moved when we rebuilt our website. Try the menu above, or call us at <a href=\"{tel(PHONE)}\" style=\"font-weight:700\">{PHONE}</a>.")
-    body += f"""<section><div class="wrap"><div class="ctas"><a class="btn btn-primary" href="index.html">Go to the home page{icon('arrow')}</a><a class="btn btn-ghost" href="start.html">Get started</a></div></div></section>"""
+    body += f"""<section><div class="wrap"><div class="ctas"><a class="btn btn-primary" href="index.html">Go to the home page{icon('arrow')}</a><a class="btn btn-ghost" href="start.html">Book a visit</a></div></div></section>"""
     return page(look, "404.html", "Page not found | ESE Telehealth", "This page could not be found.", body).replace(
         '<link rel="canonical" href="https://www.esetelehealth.com/">\n', "")
 
@@ -1314,12 +1399,15 @@ def llms_txt():
         "# ESE Telehealth", "",
         f"> {TAGLINE} Video visits with board-certified nurse practitioners (supervised by physicians) for everyday illness, family medicine and wellness, for patients anywhere in Georgia, plus turn-key telehealth programs for K-12 schools and small and mid-sized businesses.", "",
         "## Key facts",
-        "- Price: $65 flat rate for a new patient visit, $45 for later visits; or private insurance (patient pays the copay, ESE bills the insurance).",
+        "- Price: $65 for the first visit, $45 for later visits, or the insurance copay (ESE Telehealth works with most major insurance plans and bills the insurance).",
+        "- ESE has a copay assistance program that lowers out-of-pocket costs for patients who qualify.",
         "- After the online form, our team calls back usually in under 10 minutes; most patients are seen within about 2 hours.",
         "- Prescriptions go to the patient's chosen local pharmacy. No controlled substances from an electronic visit alone.",
         "- 100% HIPAA-compliant platform. Works on a phone, tablet or computer.",
-        f"- Phone {PHONE} (general), {PHONE_VISIT} (support and questions about a visit, 8 AM to 5 PM Eastern). Fax {FAX}. Email {EMAIL}.",
-        "- English and Spanish forms. Based in Ray City, Georgia.",
+        f"- Phone {PHONE} (general), {PHONE_VISIT} (support and questions about a visit). Office hours {HOURS}. Fax {FAX}. Email {EMAIL}.",
+        f"- Office: {OFFICE[0]}, {OFFICE[1]}, {OFFICE[2]} {OFFICE[3]}. Mail: {MAIL[0]}, {MAIL[1]}, {MAIL[2]} {MAIL[3]}.",
+        "- English and Spanish forms.",
+        "- In a crisis, call or text 988 (Suicide & Crisis Lifeline). In an emergency, call 911.",
         "- Mental health counseling is offered through the sister practice ESE Mental Health (esementalhealth.com).", "",
         "## Pages",
     ]
@@ -1341,7 +1429,7 @@ def main():
     for f in ("logo.png", "logo-white.png", "hero.jpg"):
         shutil.copy2(SRC / f, assets / f)
     look = LIVE_LOOK
-    (OUT / "site.css").write_text(BASE_CSS + CSS[look] + TAIL_CSS, encoding="utf-8")
+    (OUT / "site.css").write_text(BASE_CSS + CSS[look] + TAIL_CSS + (BLUE_CSS if look == 1 else ""), encoding="utf-8")
     for name, fn in PAGES.items():
         (OUT / name).parent.mkdir(parents=True, exist_ok=True)
         (OUT / name).write_text(clean_links(fn(look)), encoding="utf-8")
