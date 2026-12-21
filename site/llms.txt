@@ -7,7 +7,7 @@
 - ESE has a copay assistance program that lowers out-of-pocket costs for patients who qualify.
 - After the online form, our team calls back usually in under 10 minutes; most patients are seen within about 2 hours.
 - Prescriptions go to the patient's chosen local pharmacy. No controlled substances from an electronic visit alone.
-- 100% HIPAA-compliant platform. Works on a phone, tablet or computer.
+- 100% HIPAA-compliant platform. Works on a phone, tablet or computer. We follow HIPAA for all health information and protect any student education records shared by schools in line with FERPA.
 - Phone 866-687-5534 (general), 877-755-2212 (support and questions about a visit). Office hours Monday–Friday, 8:00 a.m.–5:00 p.m. Eastern. Fax 855-674-1837. Email info@esetelehealth.com.
 - Office: 1539 Old Valdosta Road, Ray City, GA 31645. Mail: 1523 Old Valdosta Road, Ray City, GA 31645.
 - English and Spanish forms.
@@ -19,12 +19,37 @@
 - [Acute care & family medicine: what we treat](https://www.esetelehealth.com/care)
 - [Telehealth for schools: equipment, installation, school FAQ](https://www.esetelehealth.com/schools)
 - [Telehealth for businesses](https://www.esetelehealth.com/business)
-- [Get started: forms to start a visit](https://www.esetelehealth.com/start)
+- [Book a visit: pick the right form](https://www.esetelehealth.com/start)
 - [Support and Quick Pay](https://www.esetelehealth.com/support)
 - [Frequently asked questions](https://www.esetelehealth.com/faq)
-- [En español: precios, cómo empezar, formularios y preguntas frecuentes](https://www.esetelehealth.com/es/)
+- [About ESE Telehealth](https://www.esetelehealth.com/about-us/)
+- [Contact: phones, email, fax, addresses, office hours](https://www.esetelehealth.com/contact/)
+- [Request a demo (schools and businesses)](https://www.esetelehealth.com/request-a-demo/)
+- [All forms](https://www.esetelehealth.com/forms/)
+- [Medical visit registration](https://www.esetelehealth.com/forms/visit/)
+- [Door Controls USA employee registration](https://www.esetelehealth.com/forms/employee/)
+- [Other medical forms](https://www.esetelehealth.com/forms/medical-forms/)
+- [Support request](https://www.esetelehealth.com/forms/support-request/)
+- [Quick Pay: pay a bill](https://www.esetelehealth.com/forms/quick-pay/)
+
+## En español
+- [Home (español)](https://www.esetelehealth.com/es/)
+- [Acute care & family medicine: what we treat (español)](https://www.esetelehealth.com/es/care/)
+- [Telehealth for schools: equipment, installation, school FAQ (español)](https://www.esetelehealth.com/es/schools/)
+- [Telehealth for businesses (español)](https://www.esetelehealth.com/es/business/)
+- [Book a visit: pick the right form (español)](https://www.esetelehealth.com/es/start/)
+- [Support and Quick Pay (español)](https://www.esetelehealth.com/es/support/)
+- [Frequently asked questions (español)](https://www.esetelehealth.com/es/faq/)
+- [About ESE Telehealth (español)](https://www.esetelehealth.com/es/about-us/)
+- [Contact: phones, email, fax, addresses, office hours (español)](https://www.esetelehealth.com/es/contact/)
+- [Request a demo (schools and businesses) (español)](https://www.esetelehealth.com/es/request-a-demo/)
+- [All forms (español)](https://www.esetelehealth.com/es/forms/)
+- [Medical visit registration (español)](https://www.esetelehealth.com/es/forms/visit/)
+- [Door Controls USA employee registration (español)](https://www.esetelehealth.com/es/forms/employee/)
+- [Other medical forms (español)](https://www.esetelehealth.com/es/forms/medical-forms/)
+- [Support request (español)](https://www.esetelehealth.com/es/forms/support-request/)
+- [Quick Pay: pay a bill (español)](https://www.esetelehealth.com/es/forms/quick-pay/)
 
 ## Optional
 - [Patient portal](https://eseschoolsga.prognocis.com/prognocis/esenetworksllcClinicIndex.html)
-- [Pay a bill (Quick Pay)](https://form.jotform.com/242533066757057)
-- [Spanish forms](https://form.jotform.com/202304981977160)
+- [ESE Mental Health (therapy, sister practice)](https://www.esementalhealth.com/)
