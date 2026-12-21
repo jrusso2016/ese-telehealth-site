@@ -11,7 +11,9 @@ Design: Look 1 "Schoolhouse" (picked by John, Dec 11 2026) in the **ESE blue pal
 - `source/` holds the logo, the white logo and the hero photo.
 - `wrangler.jsonc` tells Cloudflare to serve `site/`, `site/404.html` for unknown pages, and `/care` for `care.html`.
 - `src/worker.js` runs in front of the pages and fills in **website edits** (below). Everything else is passed straight through.
-- `site/_redirects` sends the old WordPress addresses (`/telehealth-for-schools/`, `/quick-pay/`, `/registration/` and so on) to the new pages or the same JotForms.
+- `site/_redirects` sends the old WordPress addresses (`/telehealth-for-schools/`, `/quick-pay/`, `/registration/`, the 4 old blog posts and so on) to the new pages.
+- Pages: Home, Our Care, For Schools, For Businesses, Book a visit (`/start`), Support & Pay, FAQ, About Us, Contact, Request a demo, Forms (`/forms/`) and one page per form (`/forms/visit/`, `/forms/employee/`, `/forms/medical-forms/`, `/forms/support-request/`, `/forms/quick-pay/`). Every page has a Spanish twin under `/es/`.
+- Links between pages are relative, so the site works on the workers.dev preview, at the root of www.esetelehealth.com, or under a folder.
 - `site/_headers` sets security headers and, while staging, `X-Robots-Tag: noindex`.
 
 Try it on your computer: `npm install`, then `npm run dev`, and open http://localhost:8787.
@@ -25,6 +27,13 @@ Office staff change a few marked parts of the site on the dashboard (Tech & devi
 - A change made in `build.py` and a staff edit of the same part: the staff edit wins until someone presses Undo on the dashboard.
 - This site shows no therapist photos or partner logos, so nothing here uses the `photo` or `logos` kinds (the copy of `site_content_apply.js` supports them anyway).
 - FAQ answers that contain links (the patient FAQ answers with phone or form links) are not marked, so they can't be changed from the dashboard.
+
+## Putting the JotForms in (John)
+Each form page has a dashed placeholder box. Right above it in the HTML is a comment that starts `JOTFORM PLACEHOLDER`, with the iframe and the auto-resize script ready to paste.
+1. In `build.py`, find `def jotform_slot` (it writes the box and the comment for every form page).
+2. For a form that is ready, replace the box with the embed from the comment, with `PASTE_FORM_ID` swapped for the styled HIPAA form ID. Ask Claude to do it: "put form 1234567890 on the medical visit page (English and Spanish)".
+3. Run `python3 build.py`, check the page, open a PR.
+Form IDs in the comments are the old live forms, for reference only. No form answers are ever stored in this repo.
 
 ## Search engines and AI assistants
 Every page has a title, description, canonical link and Open Graph tags, plus share previews (Open Graph + Twitter card with picture and alt text) and schema.org data (`MedicalClinic` on every page with phones, office hours and both addresses; `FAQPage` on every page that shows questions: home, Schools, Support, FAQ and Spanish; breadcrumbs). There's also `sitemap.xml`, `robots.txt` and `llms.txt`, a plain summary for AI assistants.
