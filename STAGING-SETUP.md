@@ -27,7 +27,7 @@ It changes nothing on Flywheel or the esetelehealth.com domain.
 6. Click **Save and Deploy** and wait about a minute for the green check.
 7. Open the address Cloudflare shows (ending in `.workers.dev`). That's the staging site. Share it with anyone; search engines are told to stay away.
 
-From now on, every merge to `main` redeploys staging by itself. Pull requests get their own preview address under **ese-telehealth → Previews**.
+Once the repo is connected this way, every merge to `main` redeploys staging by itself. Pull requests get their own preview address under **ese-telehealth → Previews**.
 
 ## Optional: staff-only staging
 To make staging staff-only, open **Zero Trust → Access → Applications → Add an application → Self-hosted**, and use the `ese-telehealth.<subdomain>.workers.dev` hostname with the same ESE staff policy as tools.esenetworks.net. Skip this if outside people (designers, owners on personal emails) need to see it.

@@ -3,7 +3,7 @@
 The new esetelehealth.com: a static site served by a Cloudflare Worker. It replaces the WordPress site on Flywheel.
 **The live domain still points at Flywheel.** It moves here only when John says go.
 
-Design: Look 1 "Schoolhouse" (picked by John, Dec 11 2026) in the **ESE blue palette** (John, Dec 20 2026), the same colors as the new ESE Mental Health and Ambassadors sites. The palette is `BLUE_CSS` in `build.py`; the archived looks keep their own colors.
+Design: **Blend 2** (Dec 23 2026), the same look as the new ESE Mental Health and Ambassadors sites: ESE blue, white space, full-width bands. Its stylesheet is `BLEND2_CSS` in `build.py` (`LIVE_LOOK = 7`); the earlier looks stay in the file with their own colors.
 
 ## How it works
 - `build.py` holds all the words, links, prices and styles. Edit it, run `python3 build.py`, and it rewrites `site/`.
