@@ -1023,6 +1023,57 @@ def faq_ld(items, lang="en"):
             "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in items]}
 
 
+# ---------------------------------------------------------------- "Help & FAQ" button and panel (every page)
+# The FAQ's crisis box, word for word, in the FAQ page and in the panel. Settled wording: don't rewrite it.
+CRISIS_BOX = {
+    "en": '<b>In a crisis?</b> Call or text <a href="tel:988">988</a>, the Suicide &amp; Crisis Lifeline, any time. If you are in immediate danger, call <a href="tel:911">911</a>.',
+    "es": '<b>¿En una crisis?</b> Llame o envíe un mensaje de texto al <a href="tel:988">988</a>, la Línea de Prevención del Suicidio y Crisis, a cualquier hora. Si está en peligro inmediato, llame al <a href="tel:911">911</a>.',
+}
+# FAQ topic → (first choice in the panel, page or phone for the button under an answer, its label).
+# Every topic on faq.html needs a line here; the build stops if one is missing.
+_CALL = (tel(PHONE_VISIT), f"Call {PHONE_VISIT}")
+_VISIT = ("start.html", "Book a visit")
+HELP_TOPICS = {
+    "new-patients": ("Becoming a patient", *_VISIT), "about": ("Becoming a patient", *_VISIT),
+    "billing": ("Paying for care", *_CALL),
+    "appointments": ("My appointment", *_CALL), "telehealth": ("My appointment", *_CALL),
+    "refills": ("Medicine and refills", *_CALL), "medication": ("Medicine and refills", *_CALL), "controlled": ("Medicine and refills", *_CALL),
+    "evaluations": ("Mental health care", *_VISIT), "therapy": ("Mental health care", *_VISIT),
+    "children": ("Children and school", *_VISIT), "school": ("Children and school", "schools.html", "Telehealth for schools"),
+    "records": ("Records, privacy and leaving care", *_CALL), "privacy": ("Records, privacy and leaving care", *_CALL),
+    "leaving": ("Records, privacy and leaving care", *_CALL),
+    "crisis": ("Crisis & emergencies", "", ""),
+}
+
+
+def help_attrs(key, title):
+    group, to, label = HELP_TOPICS[key]
+    return (f' data-help-topic="{E(title)}" data-help-group="{E(group)}"'
+            + (f' data-help-next="{to}|{E(label)}"' if to else "") + (" data-help-crisis" if key == "crisis" else ""))
+
+
+def asset_v(name):
+    """Short content stamp, so a new version loads at once (/assets/* is cached for a week)."""
+    import hashlib
+    return hashlib.sha256((SRC / name).read_bytes()).hexdigest()[:8]
+
+
+def help_panel(cur, lang="en"):
+    """Tap a topic or search, land on the FAQ's own answer (source/help-faq.js reads the FAQ page). No AI, nothing saved."""
+    t = lambda en, sp: sp if lang == "es" else en
+    faq_page = "es/faq/index.html" if lang == "es" else "faq.html"
+    here = cur == faq_page
+    name = t("Help &amp; FAQ", "Ayuda y preguntas")
+    src = "" if here else f' data-src="{faq_page}"'
+    return f"""<a class="hf-open" href="{'#main' if here else faq_page}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M9.8 9a2.2 2.2 0 1 1 3 2c-.6.3-.8.6-.8 1.1M12 14h.01"/></svg>{name}</a>
+<dialog class="hf" id="helpFaq" aria-labelledby="hfTitle"{src}>
+<div class="hf-top"><h2 id="hfTitle">{name}</h2><button class="hf-close" type="button" aria-label="{t('Close', 'Cerrar')}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="hf-crisis"><p>{CRISIS_BOX[lang]}</p></div>
+<div class="hf-body"></div>
+<div class="hf-foot"><p>{t('Still need help? Call', '¿Todavía necesita ayuda? Llame al')} <a href="{tel(PHONE_VISIT)}" data-hf-from="phone-visit">{PHONE_VISIT}</a> {t('or email', 'o escriba a')} <a href="mailto:{EMAIL}" data-hf-from="email">{EMAIL}</a>.</p><p>{t('Nothing you type here is saved or sent.', 'Nada de lo que escriba aquí se guarda ni se envía.')}</p></div>
+</dialog>"""
+
+
 def page(look, cur, title, desc, body, lang="en", faq=None):
     lk = LOOKS[look]
     url = SITE_URL + url_of(cur)
@@ -1062,6 +1113,8 @@ def page(look, cur, title, desc, body, lang="en", faq=None):
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?{lk['fonts']}&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/help-faq.css?v={asset_v('help-faq.css')}">
+<script src="assets/help-faq.js?v={asset_v('help-faq.js')}" defer></script>
 <link rel="stylesheet" href="site.css">
 {''.join(jsonld(x) for x in ld)}
 </head>
@@ -1071,6 +1124,7 @@ def page(look, cur, title, desc, body, lang="en", faq=None):
 {body}
 </main>
 {footer(look, lang)}
+{help_panel(cur, lang)}
 </body>
 </html>
 """
@@ -1446,7 +1500,7 @@ def faq(look):
                      f"Can't find yours? Call <a href=\"{tel(PHONE_VISIT)}\" style=\"font-weight:700\">{PHONE_VISIT}</a> ({hours_span()}) or email <a href=\"mailto:{EMAIL}\" style=\"font-weight:700\">{EMAIL}</a>.")
     topics = [(s_["id"], s_["title"]) for s_ in PATIENT_FAQ] + [("about", "About ESE Telehealth"), ("school", "Sick visits at school")]
     body += f"""<section class="faq-top"><div class="wrap">
-<div class="crisis-box" role="note" aria-label="Crisis help"><b>In a crisis?</b> Call or text <a href="tel:988">988</a>, the Suicide &amp; Crisis Lifeline, any time. If you are in immediate danger, call <a href="tel:911">911</a>.</div>
+<div class="crisis-box" role="note" aria-label="Crisis help">{CRISIS_BOX['en']}</div>
 {staff_note('page')}{staff_note('unanswered')}
 <div class="faq-tools"><label for="faqSearch">Search the questions</label><input id="faqSearch" type="search" placeholder="Try refill, copay, ADHD, school excuse" autocomplete="off"><p id="faqCount" class="faq-count" aria-live="polite"></p></div>
 <nav class="faq-topics" aria-label="Question topics"><ul>{''.join(f'<li><a href="#{i}">{E(t)}</a></li>' for i, t in topics)}</ul></nav>
@@ -1454,15 +1508,15 @@ def faq(look):
     for n, sec in enumerate(PATIENT_FAQ):
         cls = alt.replace('class="', 'class="faq-sec ') if (n % 2 and alt) else ' class="faq-sec"'
         intro = f'<p class="faq-intro">{faq_fill(sec["intro"])}</p>' if sec.get("intro") else ""
-        body += f"""<section{cls} id="{sec['id']}"><div class="wrap split" style="align-items:start">
+        body += f"""<section{cls} id="{sec['id']}"{help_attrs(sec['id'], sec['title'])}><div class="wrap split" style="align-items:start">
 <div><h2 class="faq-h">{E(sec['title'])}</h2>{intro}{staff_note(sec['id'])}<a class="faq-back" href="#faqSearch">Back to topics</a></div>
 {faq_rich(sec['items'])}
 </div></section>"""
-    body += f"""<section id="about" class="faq-sec"><div class="wrap split" style="align-items:start">
+    body += f"""<section id="about" class="faq-sec"{help_attrs('about', 'About ESE Telehealth')}><div class="wrap split" style="align-items:start">
 <div><h2 class="faq-h">About ESE Telehealth</h2><a class="faq-back" href="#faqSearch">Back to topics</a></div>
 {faq_html(FAQ_GENERAL_KEEP)}
 </div></section>
-<section{alt.replace('class="', 'class="faq-sec ') if alt else ' class="faq-sec"'} id="school"><div class="wrap split" style="align-items:start">
+<section{alt.replace('class="', 'class="faq-sec ') if alt else ' class="faq-sec"'} id="school"{help_attrs('school', 'Sick visits at school')}><div class="wrap split" style="align-items:start">
 <div><h2 class="faq-h">Sick visits at school</h2><p class="faq-intro">For parents and school staff at schools with an ESE Telehealth room.</p><a class="btn btn-ghost" href="schools.html">Telehealth for schools</a></div>
 {faq_html(FAQ_SCHOOL)}
 </div></section>
@@ -1935,13 +1989,13 @@ def es_faq(look):
     body = page_hero("Preguntas frecuentes", "¿Preguntas? Tenemos respuestas.",
                      f"¿No encuentra la suya? Llame al <a href=\"{tel(PHONE_VISIT)}\" style=\"font-weight:700\">{PHONE_VISIT}</a> ({hours_span('es')}) o escriba a <a href=\"mailto:{EMAIL}\" style=\"font-weight:700\">{EMAIL}</a>.")
     body += f"""<section class="faq-top"><div class="wrap">
-<div class="crisis-box" role="note" aria-label="Ayuda en una crisis"><b>¿En una crisis?</b> Llame o envíe un mensaje de texto al <a href="tel:988">988</a>, la Línea de Prevención del Suicidio y Crisis, a cualquier hora. Si está en peligro inmediato, llame al <a href="tel:911">911</a>.</div>
+<div class="crisis-box" role="note" aria-label="Ayuda en una crisis">{CRISIS_BOX['es']}</div>
 </div></section>
-<section><div class="wrap split" style="align-items:start">
+<section data-help-topic="Pacientes y familias" data-help-next="es/start/index.html|Reservar una consulta"><div class="wrap split" style="align-items:start">
 <div><h2 class="faq-h">Pacientes y familias</h2><p class="faq-intro">Precios, consultas, recetas y privacidad.</p></div>
 {faq_html(FAQ_ES_PAGE, open_first=True)}
 </div></section>
-<section><div class="wrap split" style="align-items:start">
+<section data-help-topic="Consultas en la escuela" data-help-next="es/schools/index.html|Telesalud para escuelas"><div class="wrap split" style="align-items:start">
 <div><h2 class="faq-h">Consultas en la escuela</h2><p class="faq-intro">Para padres y personal de escuelas con un salón de ESE Telehealth.</p><a class="btn btn-ghost" href="es/schools/index.html">Telesalud para escuelas</a></div>
 {faq_html(FAQ_SCHOOL_ES)}
 </div></section>
@@ -2030,7 +2084,9 @@ def clean_links(html_text, cur, root=False):
             elif target.endswith("/"):
                 out += "/"
         return f'{attr}="{out}{"#" + frag if frag else ""}"'
-    return re.sub(r'\b(href|src)="([^"]*)"', conv, html_text)
+    out = re.sub(r'\b(href|src)="([^"]*)"', conv, html_text)
+    # Help & FAQ panel: data-help-next="page|label" on the FAQ page
+    return re.sub(r'(data-help-next)="([^"|]*)\|', lambda m: re.sub(r'"$', "|", conv(m)) if not m.group(2).startswith("tel:") else m.group(0), out)
 
 
 def not_found(look):
@@ -2080,7 +2136,7 @@ def main():
         shutil.rmtree(OUT)
     assets = OUT / "assets"
     assets.mkdir(parents=True)
-    for f in ("logo.png", "logo-white.png", "hero.jpg"):
+    for f in ("logo.png", "logo-white.png", "hero.jpg", "help-faq.css", "help-faq.js"):
         shutil.copy2(SRC / f, assets / f)
     look = LIVE_LOOK
     (OUT / "site.css").write_text(BASE_CSS + (BLEND2_CSS if look == 7 else CSS[look] + TAIL_CSS + (BLUE_CSS if look == 1 else "")), encoding="utf-8")
