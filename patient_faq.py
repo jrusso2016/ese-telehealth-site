@@ -340,7 +340,7 @@ PATIENT_FAQ = [
     {
         "id": "crisis",
         "title": "Crisis & emergencies",
-        "intro": "If you or someone else is in danger right now, call 911. For a mental health crisis or thoughts of suicide, {CRISIS} any time, day or night.",
+        "intro": "{CRISIS_ANSWER}",
         "items": [
             ("What should I do if I am having a mental health crisis?", "{CRISIS}. If you are in immediate danger, call 911."),
             ("What should I do if I am having thoughts of suicide?",
