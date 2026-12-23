@@ -28,3 +28,4 @@ jobs:
           curl -sf http://127.0.0.1:8788/ >/dev/null || { echo "wrangler dev did not start:"; cat /tmp/wrangler.log; exit 1; }
           B=http://127.0.0.1:8788
           node scripts/check_a11y.cjs $(grep -o '<loc>[^<]*' site/sitemap.xml | sed "s#<loc>https://www.esetelehealth.com#$B#") $B/404.html
+          node scripts/test_help_faq.cjs $B/faq $B/ $B/es/faq/ $B/es/ $B/es/forms/visit/ $B/404.html
