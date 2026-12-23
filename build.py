@@ -1024,10 +1024,12 @@ def faq_ld(items, lang="en"):
 
 
 # ---------------------------------------------------------------- "Help & FAQ" button and panel (every page)
-# The FAQ's crisis box, word for word, in the FAQ page and in the panel. Settled wording: don't rewrite it.
+# Erin's crisis answer, word for word from the ESE Mental Health FAQ ("What should I do in a crisis or emergency?" and its
+# Spanish twin; John, Dec 23). Shown in the FAQ's crisis box, at the top of its crisis section ({CRISIS_ANSWER}) and in
+# the panel. Settled wording: don't rewrite it.
 CRISIS_BOX = {
-    "en": '<b>In a crisis?</b> Call or text <a href="tel:988">988</a>, the Suicide &amp; Crisis Lifeline, any time. If you are in immediate danger, call <a href="tel:911">911</a>.',
-    "es": '<b>¿En una crisis?</b> Llame o envíe un mensaje de texto al <a href="tel:988">988</a>, la Línea de Prevención del Suicidio y Crisis, a cualquier hora. Si está en peligro inmediato, llame al <a href="tel:911">911</a>.',
+    "en": 'If someone is in immediate danger, call <a href="tel:911">911</a>. For the 988 Suicide &amp; Crisis Lifeline, call or text <a href="tel:988">988</a>, any time, day or night. ESE is not an emergency service.',
+    "es": 'Si alguien está en peligro inmediato, llame al <a href="tel:911">911</a>. Para la Línea 988 de Prevención del Suicidio y Crisis, llame o envíe un mensaje de texto al <a href="tel:988">988</a>, a cualquier hora del día o de la noche. ESE no es un servicio de emergencias.',
 }
 # FAQ topic → (first choice in the panel, page or phone for the button under an answer, its label).
 # Every topic on faq.html needs a line here; the build stops if one is missing.
@@ -1467,6 +1469,7 @@ def faq_fill(text):
     out = (text.replace("{START}", '<a href="start.html">Go to Book a visit</a>')
                .replace("{PRICES}", 'Our self-pay rates are on <a href="index.html#prices">our home page</a>')
                .replace("{PAY}", a(P['quickpay'], "Quick Pay"))
+               .replace("{CRISIS_ANSWER}", CRISIS_BOX["en"])
                .replace("{CRISIS}", 'call or text <a href="tel:988">988</a>')
                .replace("{HOURS}", hours_span()))
     # {CALL} opens a sentence ("{CALL} and ...") or sits inside one ("please {CALL} to ...")
