@@ -27,4 +27,4 @@ jobs:
           for i in $(seq 1 45); do curl -sf http://127.0.0.1:8788/ >/dev/null && break; sleep 2; done
           curl -sf http://127.0.0.1:8788/ >/dev/null || { echo "wrangler dev did not start:"; cat /tmp/wrangler.log; exit 1; }
           B=http://127.0.0.1:8788
-          node scripts/check_a11y.cjs $B/ $B/care $B/schools $B/business $B/start $B/support $B/faq $B/es/ $B/404.html
+          node scripts/check_a11y.cjs $(grep -o '<loc>[^<]*' site/sitemap.xml | sed "s#<loc>https://www.esetelehealth.com#$B#") $B/404.html

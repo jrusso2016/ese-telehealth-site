@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Build the new esetelehealth.com (static site, served by a Cloudflare Worker).
 
-John picked Look 1 (Schoolhouse) on Dec 11 2026. LIVE_LOOK below decides which look is
-built into site/. The other looks stay in this file so a later redesign is a one-line change.
-
+Blend 2 was picked for all three ESE sites on Dec 23 2026 (before that: Look 1, Schoolhouse).
+LIVE_LOOK below decides which look is built into site/. The earlier looks stay in this file.
 
 Writes site/ (what the Worker serves): every page in PAGES (English + Spanish twins under es/),
 404.html, site.css, assets, sitemap.xml, robots.txt, llms.txt, _headers and _redirects.
@@ -92,8 +91,8 @@ STEPS = [
 ]
 
 SERVICES = [
-    ("steth", "Family Practice", "Feeling a bit under the weather? A U.S. board-certified nurse practitioner will see you 1-on-1 and prescribe medication as needed.", "care.html#acute"),
-    ("leaf", "Wellness & Prevention", "Stay healthy with routine, proactive health and wellness checkups.", "care.html#family"),
+    ("steth", "Family Practice", "Feeling a bit under the weather? A U.S. board-certified nurse practitioner will see you 1-on-1 and prescribe medication as needed.", "care.html#acute", "Learn about family practice"),
+    ("leaf", "Wellness & Prevention", "Stay healthy with routine, proactive health and wellness checkups.", "care.html#family", "Learn about checkups"),
     ("chat", "Mental Health", "Life can sometimes feel out of control. Get help by talking to someone from wherever you're most comfortable.", L["mh"]),
 ]
 
@@ -246,6 +245,8 @@ ICON = {
 
 
 def icon(name, cls="ic"):
+    if name == "arrow" and not LOOKS[LIVE_LOOK].get("arrows", True):
+        return ""
     return (f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
             f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON[name]}</svg>')
 
@@ -336,6 +337,17 @@ LOOKS = {
         "logo": "logo.png",
         "hero": "photo-round",
         "family": 1,
+    },
+    # Blend 2 (Dec 23 2026): the same look as the new ESE Mental Health and Ambassadors sites. Its whole
+    # stylesheet is BLEND2_CSS (it doesn't build on Look 1). Buttons and links carry no arrow.
+    7: {
+        "label": "Blend 2",
+        "name": "Blend 2",
+        "blurb": "ESE blue with a big photo, white space, full-width bands and simple rounded cards.",
+        "fonts": "family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Outfit:wght@600;700;800",
+        "logo": "logo.png",
+        "hero": "blend",
+        "arrows": False,
     },
 }
 
@@ -644,6 +656,7 @@ TAIL_CSS = """
 .choice h2{font-size:1.25rem;font-weight:700}footer.site h2{line-height:1.2}
 .topline .tl-r{display:flex;gap:14px;align-items:center}.topline a.lang{border:1.5px solid currentColor;border-radius:999px;padding:2px 12px;line-height:1.35}
 .foot-logo img,.brand img{width:auto}
+section.flush{padding-top:0}.section-text{font-size:1.08rem}
 @media (max-width:900px){.hero .split{grid-template-columns:1fr;min-height:0}.hero-art{max-width:520px}}
 @media (max-width:640px){.btn{white-space:normal;text-align:center;padding-block:.6em}.topline{font-size:.8rem}.topline .wrap{flex-wrap:nowrap}.hero-art .sticker{left:4px}.topline .q{display:none}.topline .wrap{justify-content:space-between}.hdr-actions .btn-primary{padding:0 1em}section{padding:56px 0}}
 """
@@ -699,6 +712,119 @@ section.page-body{padding-top:8px}.jotform-slot,.back-link{max-width:880px}
 @media (max-width:560px){.topline .tl-link{display:none}}
 footer.site p a,footer.site .legal a{text-decoration:underline;text-underline-offset:2px}
 .foot-grid{grid-template-columns:1.3fr 1fr 1fr 1.15fr 1.15fr;gap:28px}@media (max-width:1000px){.foot-grid{grid-template-columns:1fr 1fr}}@media (max-width:480px){.foot-grid{grid-template-columns:1fr}}
+"""
+
+# Blend 2 (Dec 23 2026), the live look. Same colors, fonts and shapes as the ESE Mental Health and Ambassadors
+# sites. Blues and neutrals only; crisis red #B42318 is for the 988 bar and nothing else.
+#   navy #173A63 (bars, full-width bands) · deep blue #24579A (buttons, links, photo block) · sky #8DB3E0 (on navy only)
+#   mist #DCE8F6 · wash #F3F7FC (alternate sections) · warm #FCF9F3 (partner quotes only) · ink #1B2635 · slate #525E6E
+BLEND2_CSS = """
+:root{--navy:#173a63;--act:#24579a;--sky:#8db3e0;--pale:#c9def3;--mist:#dce8f6;--wash:#f3f7fc;--warm:#fcf9f3;--ink:#1b2635;--ink2:#525e6e;--line:#c5d3e6;--line2:#d5dee9;--red:#b42318;--d:"Outfit",Arial,sans-serif;--b:"DM Sans",Arial,sans-serif}
+body{font:16px/1.65 var(--b);color:var(--ink);background:#fff;overflow-x:clip}
+img{height:auto}a{color:var(--act)}a[href^="tel:"]{white-space:nowrap}
+.wrap{width:min(1500px,86%)}
+p{color:var(--ink2);margin:0 0 20px}p:last-child{margin-bottom:0}
+h1,h2,h3,h4{font-family:var(--d);color:var(--ink);font-weight:700;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-weight:800;line-height:1.06}h2{font-size:clamp(29px,3.6vw,43px);line-height:1.18}h3{font-size:23px;line-height:1.25}
+:focus-visible{outline:3px solid var(--act);outline-offset:3px}
+.crisis :focus-visible,.topline :focus-visible,.band-sec :focus-visible,.price.hl :focus-visible{outline-color:#fff}
+[id]{scroll-margin-top:100px}.skip{background:var(--ink)}
+/* buttons and links */
+.btn{font:600 16px/1.3 var(--d);min-height:50px;padding:12px 27px;border:1px solid var(--act);border-radius:14px;white-space:normal;text-align:center}
+.btn-primary{background:var(--act);color:#fff}.btn-primary:hover{background:var(--navy);border-color:var(--navy)}
+.btn-ghost{background:#fff;color:var(--navy)}.btn-ghost:hover{background:var(--mist)}
+.ctas{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:26px}
+.more,.video-tile,.faq-back,.back-link a{display:inline-block;align-self:flex-start;width:fit-content;color:var(--act);font-weight:600;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:4px}
+.more:hover,.video-tile:hover,.faq-back:hover,.back-link a:hover{color:var(--navy);border-bottom-width:2px;padding-bottom:3px}.video-tile i{display:none}
+/* top of every page */
+.crisis{background:var(--red);color:#fff;font-size:14.5px}
+.crisis .wrap{display:flex;gap:4px 16px;flex-wrap:wrap;justify-content:center;padding:7px 0;text-align:center}.crisis a{color:#fff;font-weight:700}
+.topline{background:var(--navy);color:#fff;font-size:14px}.topline .wrap,.bar{width:90%}
+.topline .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:40px;padding:6px 0;max-width:none}
+.topline a{color:#fff;font-weight:600;white-space:nowrap}.topline .tl-r{display:flex;gap:20px;align-items:center}
+.topline a.lang{border:1px solid #ffffff99;border-radius:999px;padding:2px 14px;text-decoration:none}.topline a.lang:hover{background:#fff;color:var(--navy)}
+.site-notice{background:var(--mist);color:var(--navy);border-bottom-color:var(--line)}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line2)}
+.bar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 0}
+.brand img{width:118px}.hdr-actions{display:flex;gap:10px;flex:none}.hdr-actions .btn{min-height:46px;padding:10px 24px;font-weight:700}
+nav.main ul{gap:0 20px}nav.main a{padding:12px 0;font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;border-bottom:1px solid transparent}
+nav.main a:hover,nav.main a[aria-current]{color:var(--act);border-bottom-color:var(--act)}
+.menu-btn{border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--navy)}
+@media (max-width:1180px){.menu-btn{display:inline-flex}nav.main{position:absolute;left:-5.6%;right:-5.6%;top:100%;display:none;z-index:60;background:#fff;border-bottom:1px solid var(--line);padding:8px 5% 16px}nav.main.open{display:block}nav.main ul{flex-direction:column;padding:0}nav.main a{padding:12px 0;font-size:17px}}
+/* sections */
+section{padding:60px 0}.alt{background:var(--wash)}.warm{background:var(--warm)}
+.sec-head{max-width:850px;margin-bottom:30px}.sec-head p{line-height:1.85;margin-top:18px}
+.chip{display:block;font-size:14px;font-weight:700;color:var(--act);margin-bottom:12px}.sec-head h2{margin:0}
+.split{gap:48px}.split>*{min-width:0}
+.hero{background:var(--wash);padding:52px 0 78px;overflow-x:clip}.hero .split{grid-template-columns:1.02fr 1fr;gap:56px}
+.hero .say{font-weight:700;font-size:20px;color:var(--act);margin:0 0 10px}.hero h1{font-size:clamp(37px,4.7vw,62px);margin:0 0 20px}.hero .lead{font-size:18px;margin:0}
+.facts{list-style:none;padding:0;margin:26px 0 0;display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:600;font-size:15px;color:var(--ink2)}
+.facts li::before{content:"✓";content:"✓"/"";color:var(--act);margin-right:7px;font-weight:700}
+.hero-pic{position:relative}.hero-pic::before{content:"";position:absolute;inset:26px -5vw -26px 34%;background:var(--act);border-radius:32px}
+.hero-pic img{position:relative;width:100%;height:460px;object-fit:cover;object-position:58% center;border-radius:32px}
+.page-hero{background:var(--wash);padding:52px 0 56px}.page-hero h1{font-size:clamp(35px,4.4vw,56px);max-width:19ch;margin:0 0 18px}.page-hero p{font-size:18px;max-width:62ch}
+/* steps, cards, prices */
+.g4.steps{gap:32px}.step{border-top:1px solid var(--line);padding-top:25px}
+.step .n{display:grid;place-items:center;width:48px;height:48px;background:var(--act);color:#fff;border-radius:14px;font:700 24px/1 var(--d);margin-bottom:22px}
+.step h3{margin-bottom:12px}.step p,.card p,.choice p{font-size:15px}
+.grid{gap:24px}.grid>*{min-width:0}.ctas .video-tile{align-self:center}.band p+p{margin-top:14px!important}
+.card,.choice{display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid var(--line2);border-radius:22px;padding:28px}
+.card p,.choice p{margin:0}.card .more,.choice .more{margin-top:auto}#services .tile,#servicios .tile{display:none}
+.choice{color:var(--ink);text-decoration:none}.choice:hover,a.contact-card:hover{border-color:var(--act);box-shadow:0 0 0 1px var(--act)}.choice h2{font-size:23px;line-height:1.25}
+.tile{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;background:var(--mist);color:var(--navy)}.tile .ic{width:25px;height:25px}
+.price{background:var(--wash);border:1px solid var(--line2);border-radius:22px;padding:28px 24px}
+.price b{display:block;font:700 34px/1.3 var(--d);color:var(--navy)}.price h3{font-size:20px;color:var(--navy);margin:4px 0 8px}.price p{font-size:15px}
+.price.hl{background:var(--act);border-color:var(--act)}.price.hl :is(b,h3,p){color:#fff}
+.plans{max-width:850px;margin-top:26px}.plans h3{font-size:18px;margin-bottom:6px}.plans p{margin:0 0 6px}
+.contact-card{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--line2);border-radius:22px;padding:22px 24px;color:var(--ink);text-decoration:none}
+.contact-card small{display:block;font-size:14px;color:var(--ink2)}.contact-card b{font:700 19px/1.35 var(--d);overflow-wrap:anywhere}
+.panel{background:var(--wash);border-radius:32px;padding:40px}.alt .panel{background:#fff;border:1px solid var(--line2)}
+.ticks.cols2{display:block}.ticks li{color:var(--ink2)}.ticks li::before{background:var(--act)}
+.pill-list{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:0}.pill-list li{background:var(--wash);border:1px solid var(--line2);border-radius:999px;padding:6px 16px;font-weight:600;color:var(--act)}
+/* full-width bands */
+.band-sec{background:var(--navy)}.band{display:grid;grid-template-columns:1fr 1fr;gap:32px 48px;align-items:center}
+.band-sec :is(h2,p){color:#fff}.band p a{color:#fff}.band p{font-size:16px!important}.band h2+p{margin-top:16px!important}
+.band-sec .btn-primary{background:#fff;color:var(--navy);border-color:#fff}.band-sec .btn-primary:hover{background:var(--mist);border-color:var(--mist)}
+.band-sec .btn-ghost{background:transparent;color:#fff;border-color:var(--sky)}.band-sec .btn-ghost:hover{background:var(--act)}
+.es-sec,.band-sec+.band-sec{background:var(--mist)}
+.band-sec+.band-sec h2{color:var(--ink)}.band-sec+.band-sec p{color:var(--ink2)}.band-sec+.band-sec :focus-visible{outline-color:var(--act)}
+.band-sec+.band-sec .btn-primary{background:var(--act);color:#fff;border-color:var(--act)}.band-sec+.band-sec .btn-primary:hover{background:var(--navy)}
+.band-sec+.band-sec .btn-ghost{background:#fff;color:var(--navy);border-color:var(--act)}.band-sec+.band-sec .btn-ghost:hover{background:var(--wash)}
+.es-sec{padding:45px 0}.es{display:flex;justify-content:space-between;align-items:center;gap:25px}.es p{margin:6px 0 0}.es .ctas{flex:none;flex-direction:row-reverse}
+/* quotes */
+.quote{margin:0;background:#fff;border:1px solid var(--line2);border-radius:22px;padding:28px}
+.quote blockquote{margin:0 0 18px;line-height:1.75}.quote figcaption{font-size:15px;color:var(--ink2)}.quote figcaption b{display:block;color:var(--ink)}
+/* questions */
+.split:has(>.faq){grid-template-columns:.8fr 1.2fr;gap:50px}
+.faq details{border-bottom:1px solid var(--line2);padding:20px 0}.faq details:first-child{padding-top:0}
+.faq summary{display:list-item;list-style:disclosure-closed inside;font:600 18px/1.45 var(--d);color:var(--ink)}.faq details[open]>summary{list-style-type:disclosure-open}
+.faq summary::after{display:none}.faq summary::marker{color:var(--act)}.faq details p{margin:14px 0 0;max-width:850px}
+.faq-top{padding:40px 0 16px}section.faq-sec+section.faq-sec>.wrap{border-top:1px solid var(--line);padding-top:44px}section.faq-sec{padding:0 0 44px;background:#fff}section.faq-top+section.faq-sec{padding-top:44px}
+.faq-h{font-size:clamp(25px,2.6vw,32px)}.faq-intro{margin:12px 0 0}.faq-intro+.btn{margin-top:20px}.faq-back{margin-top:16px;font-size:15px}
+.crisis-box{border-color:var(--navy);color:var(--ink);border-radius:14px}.crisis-box a{color:var(--navy)}
+.staff-note{background:var(--wash);border-color:var(--act);color:var(--ink)}
+.faq-tools input{border:1px solid var(--ink2);border-radius:14px}.faq-topics a{border-color:var(--line);color:var(--navy)}.faq-topics a:hover{background:var(--mist)}
+/* form pages: the dashed box a JotForm goes into */
+.jotform-slot{max-width:1100px;margin:24px auto 0;padding:40px 32px;background:#fff;border:2px dashed var(--sky);border-radius:22px;text-align:center}
+.jotform-slot p{max-width:680px;margin:0 auto 10px}.jotform-kicker{font-size:14px;font-weight:700;color:var(--act)}.jotform-slot h2{font-size:29px;margin:0 0 12px}
+.jotform-slot .jotform-fallback{color:var(--ink);font-weight:600}.back-link{max-width:1100px;margin:0 auto}
+.privacy{font-size:15px}
+/* foot of every page */
+footer.site{font-size:14px;color:var(--ink2);border-top:1px solid var(--line2);padding:44px 0 28px}footer.site .wrap{width:90%}footer.site p{color:var(--ink2)}
+.foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1.1fr 1.1fr 1.2fr;gap:36px}.foot-logo img{width:130px}
+footer.site h2{font-size:16px;margin-bottom:12px}footer.site a{color:var(--navy)}footer.site ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}footer.site address{font-style:normal}
+.legal{margin-top:36px;padding-top:18px;border-top:1px solid var(--line2)}
+@media (max-width:1000px){.foot-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.split,.hero .split,.split:has(>.faq),.band{grid-template-columns:minmax(0,1fr);gap:28px}.es{display:block}.es .ctas{margin-top:22px!important;justify-content:flex-end}.g3{grid-template-columns:1fr}}
+@media (max-width:760px){
+.wrap{width:88%}section{padding:44px 0}.bar{padding:9px 0}.brand img{width:100px}
+.hero{padding:26px 0 56px}.hero .say{font-size:18px;margin-bottom:6px}.hero h1{margin-bottom:14px}.hero .lead,.page-hero p{font-size:17px}.hero-pic img{height:300px}.hero-pic::before{inset:18px -6vw -18px 34%}
+.page-hero{padding:34px 0 38px}.panel{padding:26px;border-radius:24px}}
+@media (max-width:640px){.foot-grid{grid-template-columns:1fr}.jotform-slot{padding:26px 18px}}
+@media (max-width:560px){.crisis{font-size:13px}.crisis .wrap{padding:4px 0}.crisis .cr-long{display:none}}
+@media (max-width:480px){.topline .q{display:none}main .ctas{flex-direction:column;align-items:stretch}main .es .ctas{flex-direction:column-reverse}.hdr-actions .btn{padding:10px 18px}.topline .tl-r{gap:14px}}
+@media (max-width:359px){.topline .tl-link{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 """
 
 CSS[4] = CSS[1] + """
@@ -776,13 +902,13 @@ def header(look, cur, lang="en"):
         f'<li><a href="{h}"{" aria-current=page" if nav_current(h, cur) else ""}>{t}</a></li>' for h, t in (NAV_ES if es else NAV))
     other = twin(cur)
     if es:
-        top = (f'<span><span class="q">¿Preguntas? ¿Necesita ayuda? </span>Llámenos al <a href="{tel(PHONE)}"{ed("phone-main", "Main phone (top bar and footer)", "phone")}>{PHONE}</a></span>'
+        top = (f'<span><span class="q">Llame al </span><a href="{tel(PHONE)}"{ed("phone-main", "Main phone (top bar and footer)", "phone")}>{PHONE}</a></span>'
                f'<span class="tl-r">{a(L["portal"], "Portal del paciente", "tl-link")}<a class="lang" href="{other}" hreflang="en" lang="en">English</a></span>')
         home, home_alt, start, menu, skip = "es/index.html", "Inicio de ESE Telehealth", ("es/start/index.html", "Reservar consulta"), "Menú", "Saltar al contenido"
         crisis = ('<div class="crisis" role="region" aria-label="Ayuda en una crisis"><div class="wrap"><span>¿En una crisis? Llame o envíe un mensaje de texto al <a href="tel:988">988</a>'
                   '<span class="cr-long"> (Línea de Prevención del Suicidio y Crisis)</span>, a cualquier hora.</span><span>En una emergencia, llame al <a href="tel:911">911</a>.</span></div></div>')
     else:
-        top = (f'<span><span class="q">Questions? Need support? </span>Call us at <a href="{tel(PHONE)}"{ed("phone-main", "Main phone (top bar and footer)", "phone")}>{PHONE}</a></span>'
+        top = (f'<span><span class="q">Call </span><a href="{tel(PHONE)}"{ed("phone-main", "Main phone (top bar and footer)", "phone")}>{PHONE}</a></span>'
                f'<span class="tl-r">{a(L["portal"], "Patient Portal", "tl-link")}<a class="lang" href="{other}" hreflang="es" lang="es">Español</a></span>')
         home, home_alt, start, menu, skip = "index.html", "ESE Telehealth home", ("start.html", "Book a visit"), "Menu", "Skip to content"
         crisis = ('<div class="crisis" role="region" aria-label="Crisis help"><div class="wrap"><span>In a crisis? Call or text <a href="tel:988">988</a>'
@@ -831,7 +957,7 @@ def footer(look, lang="en"):
 
 
 # ---------------------------------------------------------------- search & AI
-LIVE_LOOK = 1                       # Schoolhouse, picked by John Dec 11 2026
+LIVE_LOOK = 7                       # Blend 2, picked Dec 23 2026 (Look 1, Schoolhouse, until then)
 SITE_URL = "https://www.esetelehealth.com"
 # True while the site is only on the staging Worker: tells search engines and AI crawlers to stay
 # away (meta tag, X-Robots-Tag header, robots.txt). Set to False at launch and rebuild.
@@ -969,7 +1095,7 @@ def cards(items, cols="g3"):
         link = it[3] if len(it) > 3 else None
         more = ""
         if link:
-            label = "Visit ESE Mental Health" if ext(link) else "Learn more"
+            label = "Visit ESE Mental Health" if ext(link) else it[4] if len(it) > 4 else "Learn more"
             more = a(link, label, "more", "arrow")
         out.append(f'<div class="card"><span class="tile">{icon(ico)}</span><h3>{E(t)}</h3><p>{E(d)}</p>{more}</div>')
     return f'<div class="grid {cols}">' + "".join(out) + "</div>"
@@ -1000,7 +1126,7 @@ def faq_html(items, open_first=False):
 
 
 def es_band():
-    return f"""<section style="padding-top:0"><div class="wrap"><div class="es" lang="es">
+    return f"""<section class="es-sec flush"><div class="wrap"><div class="es" lang="es">
 <div><h2>¿Prefiere español?</h2><p>Lea nuestra página en español, o complete los formularios en español y nuestro equipo lo llamará.</p></div>
 <div class="ctas" style="margin-top:0"><a class="btn btn-ghost" href="es/index.html" hreflang="es">Página en español</a>{a(P['es_visit'], 'Completar formularios en español', 'btn btn-primary', 'arrow')}</div>
 </div></div></section>"""
@@ -1010,7 +1136,7 @@ def cta_band(title, text, primary, secondary=None):
     sec = a(secondary[0], secondary[1], "btn btn-ghost") if secondary else ""
     p_href, p_text = primary
     prim = a(p_href, p_text, "btn btn-primary", "arrow") if ext(p_href) else f'<a class="btn btn-primary" href="{p_href}">{E(p_text)}{icon("arrow")}</a>'
-    return f"""<section><div class="wrap"><div class="band">
+    return f"""<section class="band-sec"><div class="wrap"><div class="band">
 <div><h2>{title}</h2><p style="font-size:1.1rem;margin:.6em 0 0">{text}</p></div>
 <div class="ctas" style="margin-top:0">{prim}{sec}</div>
 </div></div></section>"""
@@ -1039,8 +1165,24 @@ def hero_illustration():
 </svg>"""
 
 
+def blend_hero(say, h1, lead, ctas, facts, alt):
+    """Blend 2 home page hero (English and Spanish): tagline, headline, two buttons, three facts, photo on a blue block."""
+    return f"""<section class="hero"><div class="wrap split">
+<div><p class="say">{say}</p><h1>{h1}</h1><p class="lead">{lead}</p>
+<div class="ctas">{ctas}</div>
+<ul class="facts">{''.join(f'<li>{f}</li>' for f in facts)}</ul></div>
+<div class="hero-pic"><img src="assets/hero.jpg" alt="{alt}" width="1200" height="807"></div>
+</div></section>
+"""
+
+
 def hero(look):
     kind = LOOKS[look]["hero"]
+    if kind == "blend":
+        return blend_hero(TAGLINE, "Feel better, faster, from anywhere.",
+                          "See a board-certified nurse practitioner by video from your phone, tablet or computer. $65 first visit, $45 after that, or your insurance copay.",
+                          f'<a class="btn btn-primary" href="start.html">Book a visit</a>{a(P["es_visit"], "Formularios en español", "btn btn-ghost")}',
+                          ["100% HIPAA compliant", "Seen within about 2 hours", "Insurance or flat rate"], "A student joining a video visit on a laptop")
     badges = (f'<div class="badges"><span>{icon("shield")}100% HIPAA compliant</span><span>{icon("clock")}Seen within about 2 hours</span><span>{icon("card")}Insurance or flat rate</span></div>'
               f'<p class="privacy">{PRIVACY}</p>')
     lead = "Skip the trip to the doctor's office. See a board-certified nurse practitioner by video from your phone, tablet or computer, for everyday illness, checkups and more."
@@ -1084,7 +1226,7 @@ def hero(look):
 # ---------------------------------------------------------------- pages
 def home(look):
     dark = " dark" if look == 3 else ""
-    alt = ' class="alt"' if look == 2 else (' class="white"' if look == 3 else "")
+    alt = ' class="alt"' if look in (2, 7) else (' class="white"' if look == 3 else "")
     how_wrap_open = '<div class="panel">' if fam(look) == 1 else ""
     how_wrap_close = "</div>" if fam(look) == 1 else ""
     body = hero(look)
@@ -1093,10 +1235,6 @@ def home(look):
 {steps_html()}
 <div class="ctas" style="margin-top:36px"><a class="btn btn-primary" href="start.html">Book a visit{icon('arrow')}</a>{video_tile(L['video'], 'Watch our 1-minute explainer')}</div>
 {how_wrap_close}</div></section>
-<section{alt}><div class="wrap">
-{sec_head('Our services', 'Care for everyday life.', 'From general medical issues and acute care to mental health and therapy, our certified team helps you from wherever you are most comfortable.')}
-{cards(SERVICES)}
-</div></section>
 <section class="pricing{dark}" id="prices"><div class="wrap">
 {sec_head('Pricing', 'Simple, honest pricing.', 'Two ways to pay. Choose what works for you.')}
 {prices_html()}
@@ -1104,12 +1242,16 @@ def home(look):
 <p>Need help with a copay? ESE has a copay assistance program. Ask our team when you call.</p></div>
 <p style="margin:22px 0 0">Have a bill? {a(P['quickpay'], 'Pay it online with Quick Pay', 'more', 'arrow')}</p>
 </div></section>
-{cta_band('Looking for ESE Telehealth for your school?', 'We put a nurse practitioner a video call away from your school nurse, with the equipment, training and support to run it.', ('schools.html', 'How we help schools'), (P['demo'], 'Request a demo'))}
-<section style="padding-top:0"><div class="wrap">
-{sec_head('From our partners', 'What schools say.', '', center=True)}
+<section{alt} id="services"><div class="wrap">
+{sec_head('Our services', 'Care for everyday life.', 'From general medical issues and acute care to mental health and therapy, our certified team helps you from wherever you are most comfortable.')}
+{cards(SERVICES)}
+</div></section>
+{cta_band('Looking for ESE Telehealth for your school?', 'We put a nurse practitioner a video call away from your school nurse, with the equipment, training and support to run it.' + (f'</p><p>{PRIVACY}' if look == 7 else ''), ('schools.html', 'How we help schools'), (P['demo'], 'Request a demo'))}
+<section class="warm flush"><div class="wrap">
+{sec_head('From our partners', 'What schools say.', '', center=look != 7)}
 {quotes_html()}
 </div></section>
-<section{alt}><div class="wrap">
+<section{alt if look != 7 else ""}><div class="wrap">
 <div class="split" style="align-items:start">
 <div>{sec_head('Questions', 'Frequently asked questions.', 'Quick answers for patients and parents.')}<a class="btn btn-ghost" href="faq.html">See all questions</a></div>
 {faq_html(HOME_FAQ, open_first=True)}
@@ -1124,12 +1266,12 @@ def page_hero(chip, title, text):
 
 
 def care(look):
-    alt = ' class="alt"' if look == 2 else (' class="white"' if look == 3 else "")
+    alt = ' class="alt"' if look in (2, 7) else (' class="white"' if look == 3 else "")
     body = page_hero("Acute care & family medicine", "Care for what's bothering you today, and every day after.",
                      "Have an issue you would normally run to the doctor's office for? Stay home and see our practitioners on your phone or laptop. No phone or laptop? We can take care of you with a simple phone call.")
     body += f"""<section id="acute"><div class="wrap split" style="align-items:start">
 <div><span class="chip">Acute care</span><h2 style="margin:14px 0 16px">Fever, aches and pains?</h2>
-<p style="font-size:1.08rem">These are just a sample of the routine health problems we treat by telehealth. A U.S. board-certified nurse practitioner sees you 1-on-1 and prescribes medication as needed, sent to the local pharmacy of your choice.</p>
+<p class="section-text">These are just a sample of the routine health problems we treat by telehealth. A U.S. board-certified nurse practitioner sees you 1-on-1 and prescribes medication as needed, sent to the local pharmacy of your choice.</p>
 <div class="ctas"><a class="btn btn-primary" href="start.html">Start a medical visit{icon('arrow')}</a></div></div>
 <div class="panel"><h3 style="margin-bottom:16px">What we treat</h3><ul class="ticks cols2">{''.join(f'<li>{E(t)}</li>' for t in TREATS)}</ul></div>
 </div></section>
@@ -1143,7 +1285,7 @@ def care(look):
 </div></section>
 <section><div class="wrap split">
 <div><span class="chip">Mental health</span><h2 style="margin:14px 0 16px">Need someone to talk to?</h2>
-<p style="font-size:1.08rem">Life can sometimes feel out of control. If you are seeking therapy, or dealing with anxiety, depression or anger, our sister practice ESE Mental Health can help, from wherever you're most comfortable.</p>
+<p class="section-text">Life can sometimes feel out of control. If you are seeking therapy, or dealing with anxiety, depression or anger, our sister practice ESE Mental Health can help, from wherever you're most comfortable.</p>
 <div class="ctas">{a(L['mh'], 'Visit ESE Mental Health', 'btn btn-primary', 'arrow')}</div></div>
 <div class="panel"><h3 style="margin-bottom:14px">What you need for a visit</h3><ul class="ticks"><li>A web camera</li><li>A microphone</li><li>Internet access</li><li>Or just your phone or tablet</li></ul></div>
 </div></section>
@@ -1154,7 +1296,7 @@ def care(look):
 
 
 def schools(look):
-    alt = ' class="alt"' if look == 2 else (' class="white"' if look == 3 else "")
+    alt = ' class="alt"' if look in (2, 7) else (' class="white"' if look == 3 else "")
     dark = ' class="dark"' if look == 3 else alt
     body = page_hero("Telehealth for schools", "Improving accessibility and quality of care, without leaving school.",
                      "Reduce time away from work and school for parents, students and staff with real-time virtual visits with medical professionals.")
@@ -1180,11 +1322,11 @@ def schools(look):
 <div><span class="chip">Peripherals</span><h2 style="margin:14px 0 16px">Like a doctor's office, over video.</h2><p>Peripherals are medical devices in participating schools. The nurse practitioner guides the school nurse or assistant in using them to examine the student.</p></div>
 <ul class="pill-list" style="align-self:center">{''.join(f'<li>{E(p)}</li>' for p in PERIPHERALS)}</ul>
 </div></section>
-<section style="padding-top:0"><div class="wrap">
-{sec_head('From our partners', 'What schools say.', '', center=True)}
+<section class="warm flush"><div class="wrap">
+{sec_head('From our partners', 'What schools say.', '', center=look != 7)}
 {quotes_html()}
 </div></section>
-<section{alt}><div class="wrap split" style="align-items:start">
+<section{alt if look != 7 else ""}><div class="wrap split" style="align-items:start">
 <div>{sec_head('School FAQ', 'Questions from parents and staff.')}</div>
 {faq_html(FAQ_SCHOOL, open_first=True)}
 </div></section>
@@ -1195,12 +1337,12 @@ def schools(look):
 
 
 def business(look):
-    alt = ' class="alt"' if look == 2 else (' class="white"' if look == 3 else "")
+    alt = ' class="alt"' if look in (2, 7) else (' class="white"' if look == 3 else "")
     body = page_hero("Telehealth for businesses", "Flexible options for your employees.",
                      "ESE Telehealth specializes in benefits for small and mid-sized businesses. Offer employees the benefit of telehealth while reducing absenteeism and turnover.")
     body += f"""<section><div class="wrap split">
 <div><span class="chip">Healthcare savings for you</span><h2 style="margin:14px 0 16px">Reduce absenteeism and give better care.</h2>
-<p style="font-size:1.08rem">With 24/7 access to board-certified doctors and nurse practitioners, your employees get the care they need any time, anywhere. That means fewer sick days, healthier employees, and savings for you and your team.</p>
+<p class="section-text">With 24/7 access to board-certified doctors and nurse practitioners, your employees get the care they need any time, anywhere. That means fewer sick days, healthier employees, and savings for you and your team.</p>
 <div class="ctas">{a(P['demo'], 'Schedule a demo', 'btn btn-primary', 'arrow')}<a class="btn btn-ghost" href="start.html">Book a visit</a></div></div>
 <div class="panel"><h3 style="margin-bottom:14px">Why ESE Telehealth?</h3><ul class="ticks"><li>No insurance claims. No deductibles.</li><li>A custom plan built around your business</li><li>Equipment installed onsite, with tech support</li><li>A nurse to talk to after work hours</li></ul></div>
 </div></section>
@@ -1228,7 +1370,7 @@ def start(look):
 <a class="contact-card" href="{P['es_visit']}"><span class="tile">{icon('globe')}</span><span><small>¿Prefiere español?</small><b>Formularios en español</b></span></a>
 </div>
 </div></section>
-<section style="padding-top:0"><div class="wrap">
+<section class="alt flush"><div class="wrap">
 {sec_head('What happens next', 'After you send the form.')}
 {steps_html()}
 </div></section>"""
@@ -1247,11 +1389,11 @@ def support(look):
 </div>
 <div class="ctas">{a(P['supportform'], 'Submit a support request', 'btn btn-primary', 'arrow')}<a class="btn btn-ghost" href="{P['contact']}">All the ways to reach us</a></div>
 </div></section>
-<section id="pay" style="padding-top:0"><div class="wrap"><div class="band">
+<section id="pay" class="band-sec flush"><div class="wrap"><div class="band">
 <div><h2>Quick Pay</h2><p style="font-size:1.1rem;margin:.6em 0 0">Pay your ESE Telehealth bill online in a couple of minutes. Questions about the form? Call {PHONE}.</p></div>
 <div class="ctas" style="margin-top:0">{a(P['quickpay'], 'Pay a bill', 'btn btn-primary', 'arrow')}</div>
 </div></div></section>
-<section style="padding-top:0"><div class="wrap split" style="align-items:start">
+<section class="flush"><div class="wrap split" style="align-items:start">
 <div>{sec_head('Billing', 'How payment works.')}</div>
 {faq_html(SUPPORT_FAQ, open_first=True)}
 </div></section>
@@ -1299,7 +1441,7 @@ def faq_rich(items):
 
 
 def faq(look):
-    alt = ' class="alt"' if look == 2 else (' class="white"' if look == 3 else "")
+    alt = ' class="alt"' if look in (2, 7) else (' class="white"' if look == 3 else "")
     body = page_hero("Frequently asked questions", "Questions? We have answers.",
                      f"Can't find yours? Call <a href=\"{tel(PHONE_VISIT)}\" style=\"font-weight:700\">{PHONE_VISIT}</a> ({hours_span()}) or email <a href=\"mailto:{EMAIL}\" style=\"font-weight:700\">{EMAIL}</a>.")
     topics = [(s_["id"], s_["title"]) for s_ in PATIENT_FAQ] + [("about", "About ESE Telehealth"), ("school", "Sick visits at school")]
@@ -1368,28 +1510,35 @@ def home_es(look):
     prices = '<div class="grid g3 prices">' + "".join(
         f'<div class="price{" hl" if i == 0 else ""}"><b>{E(n)}</b><h3>{E(t)}</h3><p>{E(d)}</p></div>' for i, (n, t, d) in enumerate(PRICES_ES)) + "</div>"
     dark = " dark" if look == 3 else ""
-    alt = ' class="alt"' if look == 2 else (' class="white"' if look == 3 else "")
-    body = f"""<section class="hero"><div class="wrap split">
+    alt = ' class="alt"' if look in (2, 7) else (' class="white"' if look == 3 else "")
+    if LOOKS[look]["hero"] == "blend":
+        top = blend_hero(TAGLINE_ES, "Siéntase mejor, más rápido, desde cualquier lugar.",
+                         "Vea por video a una enfermera practicante certificada desde su teléfono, tableta o computadora. $65 la primera consulta, $45 después, o el copago de su seguro.",
+                         f'{a(P["es_visit"], "Completar formularios en español", "btn btn-primary")}<a class="btn btn-ghost" href="#precios">Ver precios</a>',
+                         ["Cumple 100% con HIPAA", "Atención en unas 2 horas", "Seguro o tarifa fija"], "Un estudiante en una consulta por video en una computadora portátil")
+    else:
+        top = f"""<section class="hero"><div class="wrap split">
 <div><span class="chip">Atención médica virtual en Georgia</span><h1>Siéntase mejor, más rápido, <span class="u">desde cualquier lugar.</span></h1>
 <p class="lead">Evite el viaje al consultorio. Vea por video a una enfermera practicante certificada desde su teléfono, tableta o computadora, para enfermedades comunes, chequeos y más.</p>
 <div class="ctas">{a(P['es_visit'], 'Completar formularios en español', 'btn btn-primary', 'arrow')}<a class="btn btn-ghost" href="#precios">Ver precios</a></div>{badges}</div>
 <div class="hero-art">{art}</div>
 </div></section>
-<section id="como"><div class="wrap"><div class="panel">
+"""
+    body = top + f"""<section id="como"><div class="wrap">{'<div class="panel">' if fam(look) == 1 else ""}
 {sec_head('Cómo funciona', 'Empezar es sencillo.', 'Atención médica de calidad en cuatro pasos.')}
 {steps}
 <div class="ctas" style="margin-top:36px">{a(P['es_visit'], 'Programar su consulta', 'btn btn-primary', 'arrow')}</div>
-</div></div></section>
-<section id="servicios"{alt}><div class="wrap">
-{sec_head('Nuestros servicios', 'Atención para la vida diaria.', 'Desde problemas médicos generales y atención inmediata hasta salud mental y terapia, nuestro equipo certificado lo ayuda desde donde se sienta más cómodo.')}
-{services}
-<div class="panel" style="margin-top:28px"><h3 style="margin-bottom:16px">Algunas de las cosas que tratamos</h3><ul class="ticks cols2">{''.join(f'<li>{E(t)}</li>' for t in TREATS_ES)}</ul></div>
-</div></section>
+{'</div>' if fam(look) == 1 else ''}</div></section>
 <section id="precios" class="pricing{dark}"><div class="wrap">
 {sec_head('Precios', 'Precios sencillos y honestos.', 'Dos formas de pagar. Elija la que más le convenga.')}
 {prices}
 <div class="plans"><h3>Planes de seguro que aceptamos</h3><p{ed("insurance-plans", "Insurance plans we take (ESE Telehealth list)", "long")}>Trabajamos con la mayoría de los planes de seguro principales. Llame al {PHONE_VISIT} y verificaremos si estamos dentro de la red de su plan.</p>
 <p>¿Necesita ayuda con un copago? ESE tiene un programa de ayuda con los copagos. Pregunte a nuestro equipo cuando llame.</p></div>
+</div></section>
+<section id="servicios"{alt}><div class="wrap">
+{sec_head('Nuestros servicios', 'Atención para la vida diaria.', 'Desde problemas médicos generales y atención inmediata hasta salud mental y terapia, nuestro equipo certificado lo ayuda desde donde se sienta más cómodo.')}
+{services}
+<div class="panel" style="margin-top:28px"><h3 style="margin-bottom:16px">Algunas de las cosas que tratamos</h3><ul class="ticks cols2">{''.join(f'<li>{E(t)}</li>' for t in TREATS_ES)}</ul></div>
 </div></section>
 <section id="empezar"><div class="wrap">
 {sec_head('Comenzar', '¿Cómo podemos ayudarle hoy?', f'Elija la opción que le corresponda. ¿Preguntas? Llame al <a href="{tel(PHONE)}" style="font-weight:700">{PHONE}</a>.')}
@@ -1399,11 +1548,11 @@ def home_es(look):
 <a class="choice" href="es/{P['employee']}"><span class="tile">{icon('brief')}</span><h3>Trabajo para Door Controls USA</h3><p>Registro de empleados para una consulta médica. El formulario está en inglés.</p><span class="more">Abrir el registro de empleados{icon('arrow')}</span></a>
 <a class="choice" href="es/{P['otherforms']}"><span class="tile">{icon('file')}</span><h3>Otros formularios médicos</h3><p>Formularios que nuestro personal le pidió llenar. Están en inglés; llámenos si necesita ayuda.</p><span class="more">Abrir otros formularios{icon('arrow')}</span></a>
 </div></div></section>
-<section id="pagar" style="padding-top:0"><div class="wrap"><div class="band">
-<div><h2>Ayuda y pagos</h2><p style="font-size:1.1rem;margin:.6em 0 0">¿Preguntas sobre una consulta, su seguro o una factura? Llame al <a href="{tel(PHONE_VISIT)}" style="color:#fff;font-weight:700">{PHONE_VISIT}</a> ({hours_span("es")}) o escriba a <a href="mailto:{EMAIL}" style="color:#fff;font-weight:700">{EMAIL}</a>. Pague su factura en línea con Quick Pay.</p></div>
+<section id="pagar" class="band-sec flush"><div class="wrap"><div class="band">
+<div><h2>Ayuda y pagos</h2><p style="font-size:1.1rem;margin:.6em 0 0">¿Preguntas sobre una consulta, su seguro o una factura? Llame al <a href="{tel(PHONE_VISIT)}" style="color:#fff;font-weight:700">{PHONE_VISIT}</a> ({hours_span("es")}) o escriba a <a href="mailto:{EMAIL}" style="color:#fff;font-weight:700">{EMAIL}</a>. Pague su factura en línea con Quick Pay.</p>{f'<p>{PRIVACY_ES}</p>' if look == 7 else ''}</div>
 <div class="ctas" style="margin-top:0">{a('es/' + P['quickpay'], 'Pagar una factura', 'btn btn-primary', 'arrow')}{a(L['portal'], 'Portal del paciente', 'btn btn-ghost')}</div>
 </div></div></section>
-<section id="preguntas"{alt}><div class="wrap split" style="align-items:start">
+<section id="preguntas"{alt if look != 7 else ""}><div class="wrap split" style="align-items:start">
 <div>{sec_head('Preguntas', 'Preguntas frecuentes.', 'Respuestas rápidas para pacientes y padres.')}</div>
 {faq_html(FAQ_ES, open_first=True)}
 </div></section>"""
@@ -1481,12 +1630,12 @@ def form_page(look, key, lang="en"):
     chip = "Formularios" if es else "Forms"
     extra = ""
     if key == "visit":
-        extra = f"""<section style="padding-top:0"><div class="wrap">
+        extra = f"""<section class="alt flush"><div class="wrap">
 {sec_head('Qué sigue' if es else 'What happens next', 'Después de enviar el formulario.' if es else 'After you send the form.')}
 {steps_es_html() if es else steps_html()}
 </div></section>"""
     if key == "quickpay":
-        extra = f"""<section style="padding-top:0"><div class="wrap"><p>{'¿Preguntas sobre una factura? Llame al' if es else 'Questions about a bill? Call'} <a href="{tel(PHONE_VISIT)}">{PHONE_VISIT}</a>.</p></div></section>"""
+        extra = f"""<section class="flush"><div class="wrap"><p>{'¿Preguntas sobre una factura? Llame al' if es else 'Questions about a bill? Call'} <a href="{tel(PHONE_VISIT)}">{PHONE_VISIT}</a>.</p></div></section>"""
     back = f'<p class="back-link"><a href="{hub}">{"Ver todos los formularios" if es else "See all forms"}</a></p>'
     body = page_hero(chip, E(h1), E(lead)) + f"""<section class="page-body"><div class="wrap">
 {back}
@@ -1548,7 +1697,7 @@ def contact_page(look, lang="en"):
 <li><a href="{lp(lang, P['demo'])}">{t('Schools and businesses: request a demo', 'Escuelas y empresas: solicitar una demostración')}</a></li>
 <li>{a(L['portal'], t('Patient Portal', 'Portal del paciente'))}</li></ul></div>
 </div></div></section>
-<section class="page-body" style="padding-top:0"><div class="wrap">
+<section class="page-body alt flush"><div class="wrap">
 {jotform_slot('contact', lang)}
 </div></section>"""
     return page(look, lp(lang, P["contact"]), t("Contact us | ESE Telehealth", "Contacto | ESE Telehealth"),
@@ -1573,7 +1722,7 @@ def demo_page(look, lang="en"):
 <li>{t('Equipment installed onsite, with tech support', 'Equipo instalado en su sitio, con soporte técnico')}</li></ul>
 <p style="margin:14px 0 0"><a href="{'business.html' if not es else 'es/business/index.html'}">{t('Telehealth for businesses', 'Telesalud para empresas')}</a></p></div>
 </div></section>
-<section class="page-body" style="padding-top:0"><div class="wrap">
+<section class="page-body alt flush"><div class="wrap">
 {jotform_slot('demo', lang)}
 </div></section>"""
     return page(look, lp(lang, P["demo"]), f"{title} | ESE Telehealth", lead, body, lang=lang)
@@ -1590,8 +1739,8 @@ def about_page(look, lang="en"):
            ("brief", t("Small and mid-sized businesses", "Pequeñas y medianas empresas"), t("A telehealth benefit built around your business, with fewer sick days for your team.", "Un beneficio de telesalud a la medida de su empresa, con menos días de enfermedad para su equipo."), "business.html" if not es else "es/business/index.html")]
     cards_ = '<div class="grid g3">' + "".join(
         f'<a class="choice" href="{h}"><span class="tile">{icon(i)}</span><h3>{E(n)}</h3><p>{E(d)}</p><span class="more">{t("Learn more", "Más información")}{icon("arrow")}</span></a>' for i, n, d, h in who) + "</div>"
-    quotes = "" if es else f"""<section style="padding-top:0"><div class="wrap">
-{sec_head('From our partners', 'What schools say.', '', center=True)}
+    quotes = "" if es else f"""<section class="warm flush"><div class="wrap">
+{sec_head('From our partners', 'What schools say.', '', center=look != 7)}
 {quotes_html()}
 </div></section>"""
     body += f"""<section><div class="wrap split" style="align-items:start">
@@ -1600,12 +1749,12 @@ def about_page(look, lang="en"):
 <p>{t('After you send our form, our team usually calls you back in under 10 minutes, and most patients are seen within about 2 hours. Prescriptions go to the local pharmacy you choose.', 'Después de enviar nuestro formulario, por lo general nuestro equipo lo llama en menos de 10 minutos, y la mayoría de los pacientes son atendidos en unas 2 horas. Las recetas se envían a la farmacia local que usted elija.')}</p></div>
 <div class="panel"><h3 style="margin-bottom:14px">{t('Your privacy', 'Su privacidad')}</h3><p style="margin:0 0 10px">{t('Our platform is 100% HIPAA compliant.', 'Nuestra plataforma cumple 100% con HIPAA.')}</p><p class="privacy" style="margin:0">{PRIVACY_ES if es else PRIVACY}</p></div>
 </div></section>
-<section><div class="wrap">
+<section class="alt"><div class="wrap">
 {sec_head(t('Who we serve', 'A quién atendemos'), t('Care for every part of Georgia life.', 'Atención para cada parte de la vida en Georgia.'))}
 {cards_}
 </div></section>
 {quotes}
-<section style="padding-top:0"><div class="wrap split">
+<section class="flush"><div class="wrap split">
 <div><span class="chip">{t('Our sister practice', 'Nuestra práctica hermana')}</span><h2 style="margin:14px 0 16px">ESE Mental Health</h2>
 <p>{t('For therapy and counseling, ESE Mental Health puts licensed therapists a video call away from students, families, teachers and other adults.', 'Para terapia y consejería, ESE Mental Health pone a terapeutas con licencia a una videollamada de distancia de estudiantes, familias, maestros y otros adultos.')}</p>
 <div class="ctas">{a(L['mh_es'] if es else L['mh'], t('Visit ESE Mental Health', 'Visitar ESE Mental Health'), 'btn btn-ghost', 'arrow')}</div></div>
@@ -1663,11 +1812,11 @@ def es_care(look):
                      "¿Tiene un problema por el que normalmente iría al consultorio? Quédese en casa y vea a nuestros profesionales en su teléfono o computadora. ¿No tiene teléfono inteligente ni computadora? Podemos atenderlo con una simple llamada.")
     body += f"""<section id="inmediata"><div class="wrap split" style="align-items:start">
 <div><span class="chip">Atención inmediata</span><h2 style="margin:14px 0 16px">¿Fiebre, dolores y molestias?</h2>
-<p style="font-size:1.08rem">Estos son solo algunos de los problemas de salud comunes que tratamos por telesalud. Una enfermera practicante certificada en EE. UU. lo atiende de forma individual y le receta medicamentos si es necesario, enviados a la farmacia local que usted elija.</p>
+<p class="section-text">Estos son solo algunos de los problemas de salud comunes que tratamos por telesalud. Una enfermera practicante certificada en EE. UU. lo atiende de forma individual y le receta medicamentos si es necesario, enviados a la farmacia local que usted elija.</p>
 <div class="ctas"><a class="btn btn-primary" href="es/{P['visit']}">Empezar una consulta médica{icon('arrow')}</a></div></div>
 <div class="panel"><h3 style="margin-bottom:16px">Lo que tratamos</h3><ul class="ticks cols2">{''.join(f'<li>{E(t)}</li>' for t in TREATS_ES)}</ul></div>
 </div></section>
-<section id="familiar"><div class="wrap">
+<section id="familiar" class="alt"><div class="wrap">
 {sec_head('Medicina familiar', 'Para todas las edades y etapas.', 'Nuestros profesionales atienden a la persona completa, con atención continua para todas las edades y géneros. Usted recibe atención individual, desde la prevención hasta las enfermedades comunes.')}
 {cards_es([('leaf', 'Atención preventiva', 'Chequeos de rutina para mantenerlo sano, no solo para curarlo.'),
            ('chart', 'Evaluación de riesgos de salud', 'Conozca sus riesgos y a qué debe prestar atención.'),
@@ -1675,7 +1824,7 @@ def es_care(look):
 </div></section>
 <section><div class="wrap split">
 <div><span class="chip">Salud mental</span><h2 style="margin:14px 0 16px">¿Necesita hablar con alguien?</h2>
-<p style="font-size:1.08rem">A veces la vida se siente fuera de control. Si busca terapia, o tiene ansiedad, depresión o enojo, nuestra práctica hermana ESE Mental Health puede ayudarle desde donde se sienta más cómodo.</p>
+<p class="section-text">A veces la vida se siente fuera de control. Si busca terapia, o tiene ansiedad, depresión o enojo, nuestra práctica hermana ESE Mental Health puede ayudarle desde donde se sienta más cómodo.</p>
 <div class="ctas">{a(L['mh_es'], 'Visitar ESE Mental Health', 'btn btn-primary', 'arrow')}</div></div>
 <div class="panel"><h3 style="margin-bottom:14px">Lo que necesita para una consulta</h3><ul class="ticks"><li>Una cámara web</li><li>Un micrófono</li><li>Acceso a internet</li><li>O solo su teléfono o tableta</li></ul></div>
 </div></section>
@@ -1701,7 +1850,7 @@ def es_schools(look):
 <li>Las recetas van a la farmacia local de la familia. La nota completa del caso está en el portal del paciente las 24 horas.</li></ul>
 <p class="privacy" style="margin-top:18px">{PRIVACY_ES}</p></div>
 </div></section>
-<section><div class="wrap">
+<section class="alt"><div class="wrap">
 {sec_head('Lo que reciben las escuelas', 'Todo lo que necesita para operarlo.')}
 {cards_es(SCHOOL_FEATURES_ES)}
 </div></section>
@@ -1724,11 +1873,11 @@ def es_business(look):
                      "ESE Telehealth se especializa en beneficios para pequeñas y medianas empresas. Ofrezca a sus empleados el beneficio de la telesalud y reduzca el ausentismo y la rotación de personal.")
     body += f"""<section><div class="wrap split">
 <div><span class="chip">Ahorro en salud para usted</span><h2 style="margin:14px 0 16px">Menos ausencias y mejor atención.</h2>
-<p style="font-size:1.08rem">Con acceso las 24 horas a médicos y enfermeras practicantes certificados, sus empleados reciben la atención que necesitan en cualquier momento y lugar. Eso significa menos días de enfermedad, empleados más sanos y ahorros para usted y su equipo.</p>
+<p class="section-text">Con acceso las 24 horas a médicos y enfermeras practicantes certificados, sus empleados reciben la atención que necesitan en cualquier momento y lugar. Eso significa menos días de enfermedad, empleados más sanos y ahorros para usted y su equipo.</p>
 <div class="ctas"><a class="btn btn-primary" href="es/{P['demo']}">Programar una demostración{icon('arrow')}</a><a class="btn btn-ghost" href="es/start/index.html">Reservar una consulta</a></div></div>
 <div class="panel"><h3 style="margin-bottom:14px">¿Por qué ESE Telehealth?</h3><ul class="ticks"><li>Sin reclamos de seguro. Sin deducibles.</li><li>Un plan a la medida de su empresa</li><li>Equipo instalado en su sitio, con soporte técnico</li><li>Una enfermera con quien hablar después del horario de trabajo</li></ul></div>
 </div></section>
-<section><div class="wrap">
+<section class="alt"><div class="wrap">
 {sec_head('Lo que recibe', 'Hecho para pequeñas y medianas empresas.')}
 {cards_es(BIZ_FEATURES_ES)}
 </div></section>
@@ -1752,7 +1901,7 @@ def es_start(look):
 <a class="contact-card" href="es/forms/index.html"><span class="tile">{icon('file')}</span><span><small>¿Busca otro formulario?</small><b>Ver todos los formularios</b></span></a>
 </div>
 </div></section>
-<section style="padding-top:0"><div class="wrap">
+<section class="alt flush"><div class="wrap">
 {sec_head('Qué sigue', 'Después de enviar el formulario.')}
 {steps_es_html()}
 </div></section>"""
@@ -1771,11 +1920,11 @@ def es_support(look):
 </div>
 <div class="ctas"><a class="btn btn-primary" href="es/{P['supportform']}">Enviar una solicitud de ayuda{icon('arrow')}</a><a class="btn btn-ghost" href="es/contact/index.html">Todas las formas de contactarnos</a></div>
 </div></section>
-<section id="pagar" style="padding-top:0"><div class="wrap"><div class="band">
+<section id="pagar" class="band-sec flush"><div class="wrap"><div class="band">
 <div><h2>Quick Pay</h2><p style="font-size:1.1rem;margin:.6em 0 0">Pague su factura de ESE Telehealth en línea en un par de minutos. ¿Preguntas sobre el formulario? Llame al {PHONE}.</p></div>
 <div class="ctas" style="margin-top:0"><a class="btn btn-primary" href="es/{P['quickpay']}">Pagar una factura{icon('arrow')}</a></div>
 </div></div></section>
-<section style="padding-top:0"><div class="wrap split" style="align-items:start">
+<section class="flush"><div class="wrap split" style="align-items:start">
 <div>{sec_head('Facturación', 'Cómo funcionan los pagos.')}</div>
 {faq_html(SUPPORT_FAQ_ES, open_first=True)}
 </div></section>"""
@@ -1934,7 +2083,7 @@ def main():
     for f in ("logo.png", "logo-white.png", "hero.jpg"):
         shutil.copy2(SRC / f, assets / f)
     look = LIVE_LOOK
-    (OUT / "site.css").write_text(BASE_CSS + CSS[look] + TAIL_CSS + (BLUE_CSS if look == 1 else ""), encoding="utf-8")
+    (OUT / "site.css").write_text(BASE_CSS + (BLEND2_CSS if look == 7 else CSS[look] + TAIL_CSS + (BLUE_CSS if look == 1 else "")), encoding="utf-8")
     for name, fn in PAGES.items():
         (OUT / name).parent.mkdir(parents=True, exist_ok=True)
         (OUT / name).write_text(clean_links(fn(look), name), encoding="utf-8")
