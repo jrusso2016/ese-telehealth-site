@@ -1068,6 +1068,7 @@ def help_panel(cur, lang="en"):
     return f"""<a class="hf-open" href="{'#main' if here else faq_page}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M9.8 9a2.2 2.2 0 1 1 3 2c-.6.3-.8.6-.8 1.1M12 14h.01"/></svg>{name}</a>
 <dialog class="hf" id="helpFaq" aria-labelledby="hfTitle"{src}>
 <div class="hf-top"><h2 id="hfTitle">{name}</h2><button class="hf-close" type="button" aria-label="{t('Close', 'Cerrar')}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p class="hf-note">{t('General info only. Please do not type personal, student, or health details.', 'Solo información general. Por favor, no escriba datos personales, de estudiantes ni de salud.')}</p>
 <div class="hf-crisis"><p>{CRISIS_BOX[lang]}</p></div>
 <div class="hf-body"></div>
 <div class="hf-foot"><p>{t('Still need help? Call', '¿Todavía necesita ayuda? Llame al')} <a href="{tel(PHONE_VISIT)}" data-hf-from="phone-visit">{PHONE_VISIT}</a> {t('or email', 'o escriba a')} <a href="mailto:{EMAIL}" data-hf-from="email">{EMAIL}</a>.</p><p>{t('Nothing you type here is saved or sent.', 'Nada de lo que escriba aquí se guarda ni se envía.')}</p></div>

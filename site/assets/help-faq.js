@@ -9,6 +9,8 @@
  *                             data-help-next="newpatient/|Start care">  with <details><summary>question</summary>answer</details>
  *                    (data-help-topic may also sit on single <details>: the same name makes one topic)
  *                    data-help-crisis on a topic or a <details>: a crisis answer, shown without a next-step button.
+ *                    data-help-next on a single <details> replaces the topic's next step; data-help-words = extra search words.
+ *                    data-hf-from="<key>" inside an answer shows that page's data-ese-edit="<key>" (hours, phones, email).
  * On every page:     <a class="hf-open" href="<FAQ page>">  (still a plain link if this script doesn't run)
  *                    <dialog class="hf" id="helpFaq" data-src="<FAQ page>">  (data-src empty = this is the FAQ page)
  *                    with .hf-crisis holding the site's own FAQ crisis answer, word for word, and .hf-foot (phone, email).
@@ -51,9 +53,16 @@
   var STOP = {};
   ("a an and are as at be by can could do does for from get got have how i if in is it me my need of on or our should so that the their there they this to us was we what when where which who why will with would you your am not any about ese " +
    "al como con cual cuando de del donde el en es esta este hay la las lo los me mi mis para pero por puede puedo que quien se si sin son su sus tengo tiene un una y yo necesito").split(" ").forEach(function (w) { STOP[w] = 1; });
-  // Typing any of these brings the crisis card forward.
-  var CRISIS = ES ? /suicid|matarme|matarse|morir|quitar(me|se) la vida|hacer(me|se) dano|lastimar(me|se)|autolesi|cortarme|emergencia|crisis|sobredosis|peligro|911|988/
-    : /suicid|kill (my|him|her|them)|hurt(ing)? (my|him|her|them)|harm|want to die|wanna die|end (my|it|his|her) (life|all)|cutting|emergency|crisis|overdos|danger|911|988/;
+  // Typing any of these brings the crisis card forward, in either language on every page. URGENT = about hurting or
+  // killing a person: only the crisis answer shows. ALERT = could also be an everyday question ("emergency contact"):
+  // the crisis answer comes first and the other matches stay below it. Whole words where a part would misfire ("pharmacy").
+  var URGENT = new RegExp([
+    "suicid", "\\bkill(s|ed|ing)? (my|him|her|them|your|one)sel(f|ves)", "\\bkill me\\b", "\\b(hurt|harm|cut)(s|ed|ting|ing)? (my|him|her|them|your|one)sel(f|ves)", "\\bself ?-?(harm|injur|hurt)",
+    "want(s)? to die", "wanna die", "better off dead", "dont want to (live|be alive)", "\\bend(ing)? (my|his|her|their) life", "\\bend(ing)? it all", "overdos",
+    "\\b(me|se) (quier\\w+ )?mat(o|a|ar)\\b", "matar(me|se|te)", "(quier[oe]|quisiera|ganas de) morir", "morirme", "no quier[oe] vivir", "quitar(me|se|te) la vida", "acabar con (mi|su) vida",
+    "hacer(me|se|te) dano", "\\bse (hace|hizo) dano", "lastimar(me|se|te)", "\\b(me|se) (corto|corta|lastimo|lastima)\\b", "cortar(me|se)\\b", "autolesi", "sobredosis"
+  ].join("|"));
+  var ALERT = /\b(crisis|emergenc(y|ies|ias?)|danger|dangerous|harm|harmed|harming|peligro|911|988)\b/;
 
   function plain(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, ""); }
   function stem(w) { return w.length > 4 ? w.replace(/(ies)$/, "y").replace(/([^s])s$/, "$1").replace(/^(.{4,})ing$/, "$1") : w; }
@@ -93,22 +102,31 @@
   }
 
   /* ---------- reading the FAQ ---------- */
+  // Shows the words (and link) of the part staff edit under that key.
+  function copyPart(n, doc) {
+    var own = doc.querySelector('[data-ese-edit="' + n.getAttribute("data-hf-from") + '"]');
+    if (!own) return;
+    n.textContent = own.textContent;
+    if (own.getAttribute("href") && n.tagName === "A") n.setAttribute("href", own.getAttribute("href"));
+  }
   function read(doc, base) {
     var topics = [];
     [].forEach.call(doc.querySelectorAll("[data-help-topic]"), function (box) {
       var next = (box.getAttribute("data-help-next") || "").split("|"), name = box.getAttribute("data-help-topic");
-      var t = topics.filter(function (x) { return x.name === name; })[0] || { name: name, group: box.getAttribute("data-help-group") || "", items: [], next: next[1] ? { href: new URL(next[0], base).href, label: next[1] } : null };
+      function step(p) { return p[1] ? { href: new URL(p[0], base).href, label: p[1] } : null; }
+      var t = topics.filter(function (x) { return x.name === name; })[0] || { name: name, group: box.getAttribute("data-help-group") || "", items: [], next: step(next) };
       [].forEach.call(box.tagName === "DETAILS" ? [box] : box.querySelectorAll("details"), function (d) {
         var sum = d.querySelector("summary"), ans = document.createElement("div");
         if (!sum) return;
         [].forEach.call(d.childNodes, function (n) { if (n !== sum) ans.appendChild(document.importNode(n, true)); });
+        [].forEach.call(ans.querySelectorAll("[data-hf-from]"), function (n) { copyPart(n, doc); });
         [].forEach.call(ans.querySelectorAll("*"), function (n) {
-          ["id", "data-ese-edit", "data-ese-label", "data-ese-kind", "class", "style"].forEach(function (a) { n.removeAttribute(a); });
+          ["id", "data-ese-edit", "data-ese-label", "data-ese-kind", "data-hf-from", "class", "style"].forEach(function (a) { n.removeAttribute(a); });
           var h = n.getAttribute("href");
           if (h) n.setAttribute("href", new URL(h, base).href);
         });
         var q = sum.textContent.trim();
-        t.items.push({ q: q, a: ans, topic: t, crisis: box.hasAttribute("data-help-crisis") || d.hasAttribute("data-help-crisis"), qw: words(q), aw: words(ans.textContent), tw: words(name) });
+        t.items.push({ q: q, a: ans, topic: t, next: d.hasAttribute("data-help-next") ? step(d.getAttribute("data-help-next").split("|")) : t.next, crisis: box.hasAttribute("data-help-crisis") || d.hasAttribute("data-help-crisis"), qw: words(q), aw: words(ans.textContent), tw: words(name + " " + (d.getAttribute("data-help-words") || "")) });
       });
       if (t.items.length && topics.indexOf(t) < 0) topics.push(t);
     });
@@ -122,12 +140,7 @@
     var topics = null, loading = null, input, status, view, opener = open;
 
     // Parts staff can edit (crisis answer, phones, email) are taken from the page itself, so they can't drift apart.
-    [].forEach.call(box.querySelectorAll("[data-hf-from]"), function (n) {
-      var own = document.querySelector('[data-ese-edit="' + n.getAttribute("data-hf-from") + '"]');
-      if (!own) return;
-      n.textContent = own.textContent;
-      if (own.getAttribute("href")) n.setAttribute("href", own.getAttribute("href"));
-    });
+    [].forEach.call(box.querySelectorAll("[data-hf-from]"), function (n) { copyPart(n, document); });
     linkNumbers(crisis);
 
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
@@ -152,7 +165,11 @@
       if (back) { var b = el("button", "hf-back", "‹ " + (back.label || T.back)); b.type = "button"; b.addEventListener("click", back.go); view.appendChild(b); }
       var h = el("h3", "", title); h.tabIndex = -1; view.appendChild(h);
       fill();
-      if (focus) { box.scrollTop = 0; h.focus({ preventScroll: true }); }
+      if (focus) {
+        // Bring what was picked to the top of the panel; after a crisis word the crisis card keeps that place.
+        box.scrollTop = back && !crisis.classList.contains("hf-now") ? view.offsetTop - box.querySelector(".hf-top").offsetHeight - 4 : 0;
+        h.focus({ preventScroll: true });
+      }
     }
     function list(rows) {
       var ul = el("ul", "hf-list");
@@ -182,17 +199,17 @@
     function answer(i, back) {
       show(i.q, { go: back }, function () {
         var a = el("div", "hf-answer"); a.appendChild(i.a.cloneNode(true)); if (i.crisis) linkNumbers(a); view.appendChild(a);
-        if (i.topic.next && !i.crisis) { var n = el("a", "hf-next", i.topic.next.label); n.href = i.topic.next.href; view.appendChild(n); }
+        if (i.next && !i.crisis) { var n = el("a", "hf-next", i.next.label); n.href = i.next.href; view.appendChild(n); }
       }, true);
     }
     function search(focus) {
-      var text = input.value, urgent = CRISIS.test(plain(text));
+      var text = input.value, only = URGENT.test(plain(text)), urgent = only || ALERT.test(plain(text));
       crisis.classList.toggle("hf-now", urgent);
       if (urgent) box.scrollTop = 0;
       if (plain(text).trim().length < 2) { var v = text; home(); input.value = v; return; }
       var all = []; topics.forEach(function (t) { all = all.concat(t.items); });
       var got = find(all, text), back = function () { input.value = text; search(true); };
-      if (urgent) got = got.filter(function (i) { return i.crisis; });
+      if (urgent) got = all.filter(function (i) { return i.crisis; }).concat(only ? [] : got.filter(function (i) { return !i.crisis; }));
       // For a crisis word, screen readers hear the crisis card itself.
       status.textContent = urgent ? "" : got.length ? (got.length === 1 ? T.one : got.length + T.many) : T.none;
       said.textContent = urgent ? crisis.textContent.replace(/\s+/g, " ").trim() : "";
@@ -222,10 +239,19 @@
         var a = el("a", "hf-next", T.open); a.href = open.href; body.appendChild(a);
       }).then(function () { loading = null; });
     }
+    // The panel starts below the 988 bar and the page header (with its menu button) while they are on the screen.
+    // On a very short screen it uses the full height instead: the crisis card is at its top.
+    var bars = [document.querySelector(".crisis"), document.querySelector("header.site")];
+    function place() {
+      var top = 0;
+      bars.forEach(function (b) { if (b) { var r = b.getBoundingClientRect(); if (r.height && r.top < innerHeight / 2) top = Math.max(top, r.bottom); } });
+      box.style.setProperty("--hf-top", (innerHeight - top < 380 ? 0 : Math.ceil(top)) + "px");
+    }
+    window.addEventListener("resize", function () { if (box.open) place(); });
     function show_(e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault(); opener = e.currentTarget;
-      box.showModal(); document.documentElement.classList.add("hf-lock"); box.scrollTop = 0; ready();
+      document.documentElement.classList.add("hf-lock"); place(); box.showModal(); box.scrollTop = 0; ready();
     }
     open.setAttribute("role", "button"); open.setAttribute("aria-haspopup", "dialog");
     open.addEventListener("keydown", function (e) { if (e.key === " ") { e.preventDefault(); open.click(); } });
@@ -233,8 +259,18 @@
     [].forEach.call(document.querySelectorAll("[data-help-open]"), function (b) { b.hidden = false; b.addEventListener("click", show_); });
     box.querySelector(".hf-close").addEventListener("click", function () { box.close(); });
     box.addEventListener("click", function (e) {
-      if (e.target === box) { var r = box.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) box.close(); }
-      else if (e.target.closest("a[href]")) { var a = e.target.closest("a[href]"); if (!/^tel:|^mailto:/.test(a.getAttribute("href"))) box.close(); }   // same-page links (#prices) need the panel out of the way
+      var a = e.target.closest("a[href]");
+      if (a && !/^tel:|^mailto:/.test(a.getAttribute("href"))) box.close();   // same-page links (#prices) need the panel out of the way
+    });
+    // A tap outside the panel closes it. On the 988 bar or the page header (menu button) it also does what that link or
+    // button says. Listens on the page, because those parts are not covered by the panel's backdrop.
+    document.addEventListener("click", function (e) {
+      if (!box.open || e.defaultPrevented || e.target !== box && box.contains(e.target) || !e.detail) return;   // defaultPrevented = the click that opened it; detail 0 = keyboard
+      var r = box.getBoundingClientRect(), x = e.clientX, y = e.clientY;
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return;
+      box.close();
+      var under = document.elementFromPoint(x, y), act = under && under.closest("a[href],button");
+      if (act && bars.some(function (b) { return b && b.contains(act); })) act.click();
     });
     box.addEventListener("close", function () { document.documentElement.classList.remove("hf-lock"); opener.focus({ preventScroll: true }); });
   }
