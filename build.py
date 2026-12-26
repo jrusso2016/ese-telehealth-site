@@ -1342,7 +1342,7 @@ def care(look):
 <div class="panel"><h3 style="margin-bottom:16px">What we treat</h3><ul class="ticks cols2">{''.join(f'<li>{E(t)}</li>' for t in TREATS)}</ul></div>
 </div></section>
 <section id="family"{alt}><div class="wrap">
-{sec_head('Family medicine', 'Every age, every stage.', 'Our practitioners take a whole-person approach to healthcare, with continuing care for all ages and genders. You get individual attention, from prevention to everyday illness.')}
+{sec_head('Family medicine', 'Care for the whole person.', 'Our practitioners take a whole-person approach to healthcare, with continuing care for school-age children and adults of all genders. You get individual attention, from prevention to everyday illness.')}
 {cards([
     ('leaf', 'Preventive care', 'Routine checkups to keep you healthy, not just get you well.'),
     ('chart', 'Health-risk assessments', 'Understand your risks and what to watch for.'),
@@ -1922,7 +1922,7 @@ def es_care(look):
 <div class="panel"><h3 style="margin-bottom:16px">Lo que tratamos</h3><ul class="ticks cols2">{''.join(f'<li>{E(t)}</li>' for t in TREATS_ES)}</ul></div>
 </div></section>
 <section id="familiar" class="alt"><div class="wrap">
-{sec_head('Medicina familiar', 'Para todas las edades y etapas.', 'Nuestros profesionales atienden a la persona completa, con atención continua para todas las edades y géneros. Usted recibe atención individual, desde la prevención hasta las enfermedades comunes.')}
+{sec_head('Medicina familiar', 'Atención para la persona completa.', 'Nuestros profesionales atienden a la persona completa, con atención continua para niños en edad escolar y adultos de todos los géneros. Usted recibe atención individual, desde la prevención hasta las enfermedades comunes.')}
 {cards_es([('leaf', 'Atención preventiva', 'Chequeos de rutina para mantenerlo sano, no solo para curarlo.'),
            ('chart', 'Evaluación de riesgos de salud', 'Conozca sus riesgos y a qué debe prestar atención.'),
            ('user', 'Consejería para un estilo de vida sano', 'Orientación personalizada para mantenerse sano.')])}
