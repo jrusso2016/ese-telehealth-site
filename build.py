@@ -18,6 +18,7 @@ import shutil
 from pathlib import Path
 
 from patient_faq import PATIENT_FAQ, STAFF_NOTES
+from patient_faq_es import PATIENT_FAQ_ES
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "source"
@@ -85,7 +86,7 @@ TAGLINE = "Simple, affordable, accessible telehealth in Georgia."
 
 STEPS = [
     ("Fill out our form", "Complete our online forms to consent for treatment. Spanish forms are available."),
-    ("Get a call in under 10 minutes", "Our team reaches out to schedule your visit. We can typically see patients within 2 hours of that first call."),
+    ("Get a call in under 10 minutes", "Our team reaches out to schedule your visit. Sick visits are typically within 2 hours of that first call. Most therapy and medication appointments can be scheduled within 24 to 48 hours."),
     ("Attend your telehealth visit", "Meet one of our professionals by video for a diagnosis and a treatment plan."),
     ("Receive your treatment plan", "Rest easy knowing your prescription goes to the local pharmacy of your choice."),
 ]
@@ -181,7 +182,7 @@ SUPPORT_FAQ = [FAQ_GENERAL[4], FAQ_GENERAL[5], FAQ_GENERAL[8]]   # Support & Pay
 TAGLINE_ES = "Telesalud sencilla, económica y accesible en Georgia."
 STEPS_ES = [
     ("Llene nuestro formulario", "Complete nuestros formularios en línea para dar su consentimiento para el tratamiento. Los formularios están disponibles en español."),
-    ("Reciba una llamada en menos de 10 minutos", "Nuestro equipo se comunica con usted para programar su consulta. Por lo general podemos atenderlo dentro de las 2 horas siguientes a esa primera llamada."),
+    ("Reciba una llamada en menos de 10 minutos", "Nuestro equipo se comunica con usted para programar su consulta. Las consultas por enfermedad suelen ser dentro de las 2 horas siguientes a esa primera llamada. La mayoría de las citas de terapia y de medicamentos se pueden programar en un plazo de 24 a 48 horas."),
     ("Asista a su consulta por video", "Reúnase por video con uno de nuestros profesionales para recibir un diagnóstico y un plan de tratamiento."),
     ("Reciba su plan de tratamiento", "Quédese tranquilo: su receta se envía a la farmacia local que usted elija."),
 ]
@@ -207,7 +208,7 @@ FAQ_ES = [
     ("¿Se necesitan registros médicos en el momento de la consulta?", "Sí. Debe darle al proveedor su historial médico, incluidas enfermedades anteriores y medicamentos actuales, en el momento de la consulta. Si otro proveedor lo refirió, le enviamos una copia del registro de la consulta."),
     ("Si tengo una pregunta sobre una consulta, ¿a quién llamo?", f"Llame a ESE Telehealth al {PHONE_VISIT}, {HOURS_ES}. Las enfermeras practicantes trabajan por turnos y no se les puede llamar directamente, pero la enfermera practicante de turno puede revisar la nota del caso y explicarle el diagnóstico."),
     ("¿Se graba la consulta por video?", "No. La Junta Médica del Estado no lo exige. En una escuela, una enfermera o un asistente acompaña al paciente durante toda la consulta."),
-    ("¿El proveedor puede recetar medicamentos?", "Sí. Los proveedores no pueden recetar sustancias controladas ni medicamentos peligrosos basándose solo en una consulta electrónica."),
+    ("¿El proveedor puede recetar medicamentos?", "Sí, cuando sea clínicamente apropiado y la ley lo permita."),
     ("¿Cómo se mantienen seguros los registros médicos?", "Nuestro programa de registros médicos electrónicos cumple con HIPAA y está protegido con contraseña en todo momento. Solo las personas certificadas en HIPAA que tienen acceso pueden abrir los registros. " + PRIVACY_ES),
     ("¿Cómo se hace el seguimiento?", "Si no se siente mejor en unos días, le recomendamos una consulta de seguimiento con la enfermera practicante o con su médico de atención primaria."),
     ("¿Cómo sabré si atendieron a mi hijo o hija en la escuela?", "Antes de cualquier consulta, la enfermera escolar se comunica con el padre, la madre o el tutor legal para obtener su consentimiento verbal. El portal del paciente está disponible las 24 horas para revisar el diagnóstico y la nota completa del caso."),
@@ -1031,25 +1032,33 @@ CRISIS_BOX = {
     "en": 'If someone is in immediate danger, call <a href="tel:911">911</a>. For the 988 Suicide &amp; Crisis Lifeline, call or text <a href="tel:988">988</a>, any time, day or night. ESE is not an emergency service.',
     "es": 'Si alguien está en peligro inmediato, llame al <a href="tel:911">911</a>. Para la Línea 988 de Prevención del Suicidio y Crisis, llame o envíe un mensaje de texto al <a href="tel:988">988</a>, a cualquier hora del día o de la noche. ESE no es un servicio de emergencias.',
 }
-# FAQ topic → (first choice in the panel, page or phone for the button under an answer, its label).
-# Every topic on faq.html needs a line here; the build stops if one is missing.
-_CALL = (tel(PHONE_VISIT), f"Call {PHONE_VISIT}")
-_VISIT = ("start.html", "Book a visit")
-HELP_TOPICS = {
-    "new-patients": ("Becoming a patient", *_VISIT), "about": ("Becoming a patient", *_VISIT),
-    "billing": ("Paying for care", *_CALL),
-    "appointments": ("My appointment", *_CALL), "telehealth": ("My appointment", *_CALL),
-    "refills": ("Medicine and refills", *_CALL), "medication": ("Medicine and refills", *_CALL), "controlled": ("Medicine and refills", *_CALL),
-    "evaluations": ("Mental health care", *_VISIT), "therapy": ("Mental health care", *_VISIT),
-    "children": ("Children and school", *_VISIT), "school": ("Children and school", "schools.html", "Telehealth for schools"),
-    "records": ("Records, privacy and leaving care", *_CALL), "privacy": ("Records, privacy and leaving care", *_CALL),
-    "leaving": ("Records, privacy and leaving care", *_CALL),
-    "crisis": ("Crisis & emergencies", "", ""),
-}
+# FAQ topic → (first choice in the panel, page or phone for the button under an answer, its label), English and Spanish.
+# Every topic on the FAQ pages needs a line here; the build stops if one is missing.
+def _help_topics(lang):
+    t = lambda en, sp: sp if lang == "es" else en
+    call = (tel(PHONE_VISIT), t("Call", "Llame al") + f" {PHONE_VISIT}")
+    visit = (t("start.html", "es/start/index.html"), t("Book a visit", "Reservar una consulta"))
+    start, appt = t("Becoming a patient", "Cómo ser paciente"), t("My appointment", "Mi cita")
+    meds, mental = t("Medicine and refills", "Medicamentos y resurtidos"), t("Mental health care", "Atención de salud mental")
+    kids, papers = t("Children and school", "Niños y escuela"), t("Records, privacy and leaving care", "Expedientes, privacidad y fin de la atención")
+    return {
+        "new-patients": (start, *visit), "about": (start, *visit),
+        "billing": (t("Paying for care", "Costos y pagos"), *call),
+        "appointments": (appt, *call), "telehealth": (appt, *call),
+        "refills": (meds, *call), "medication": (meds, *call), "controlled": (meds, *call),
+        "evaluations": (mental, *visit), "therapy": (mental, *visit),
+        "children": (kids, *visit),
+        "school": (kids, t("schools.html", "es/schools/index.html"), t("Telehealth for schools", "Telesalud para escuelas")),
+        "records": (papers, *call), "privacy": (papers, *call), "leaving": (papers, *call),
+        "crisis": (t("Crisis & emergencies", "Crisis y emergencias"), "", ""),
+    }
 
 
-def help_attrs(key, title):
-    group, to, label = HELP_TOPICS[key]
+HELP_TOPICS = {lang: _help_topics(lang) for lang in ("en", "es")}
+
+
+def help_attrs(key, title, lang="en"):
+    group, to, label = HELP_TOPICS[lang][key]
     return (f' data-help-topic="{E(title)}" data-help-group="{E(group)}"'
             + (f' data-help-next="{to}|{E(label)}"' if to else "") + (" data-help-crisis" if key == "crisis" else ""))
 
@@ -1239,8 +1248,8 @@ def hero(look):
         return blend_hero(TAGLINE, "Feel better, faster, from anywhere.",
                           "See a board-certified nurse practitioner by video from your phone, tablet or computer. $65 first visit, $45 after that, or your insurance copay.",
                           f'<a class="btn btn-primary" href="start.html">Book a visit</a>{a(P["es_visit"], "Formularios en español", "btn btn-ghost")}',
-                          ["100% HIPAA compliant", "Seen within about 2 hours", "Insurance or flat rate"], "A student joining a video visit on a laptop")
-    badges = (f'<div class="badges"><span>{icon("shield")}100% HIPAA compliant</span><span>{icon("clock")}Seen within about 2 hours</span><span>{icon("card")}Insurance or flat rate</span></div>'
+                          ["100% HIPAA compliant", "Sick visits in about 2 hours", "Insurance or flat rate"], "A student joining a video visit on a laptop")
+    badges = (f'<div class="badges"><span>{icon("shield")}100% HIPAA compliant</span><span>{icon("clock")}Sick visits in about 2 hours</span><span>{icon("card")}Insurance or flat rate</span></div>'
               f'<p class="privacy">{PRIVACY}</p>')
     lead = "Skip the trip to the doctor's office. See a board-certified nurse practitioner by video from your phone, tablet or computer, for everyday illness, checkups and more."
     ctas = f'<div class="ctas"><a class="btn btn-primary" href="start.html">Book a visit{icon("arrow")}</a>{a(P["es_visit"], "Formularios en español", "btn btn-ghost")}</div>'
@@ -1267,7 +1276,7 @@ def hero(look):
 </div></section>
 <section class="stats"><div class="wrap grid g4">
 <div class="stat"><b>&lt; 10 min</b><span>to your first phone call</span></div>
-<div class="stat"><b>~2 hours</b><span>from that call to your visit</span></div>
+<div class="stat"><b>~2 hours</b><span>from that call to a sick visit</span></div>
 <div class="stat"><b>$45</b><span>flat rate after your first visit</span></div>
 <div class="stat"><b>100%</b><span>HIPAA compliant</span></div>
 </div></section>"""
@@ -1460,30 +1469,39 @@ def support(look):
 
 # General questions from today's esetelehealth.com that the patient FAQ doesn't already answer.
 # "Is the video visit recorded?" and "Can the provider prescribe medication?" are answered by the
-# staff FAQ (see STAFF_NOTES["controlled"] for the open question on controlled substances).
+# staff FAQ.
 FAQ_GENERAL_KEEP = [qa for qa in FAQ_GENERAL if not qa[0].startswith(("Is the video visit recorded", "Can the provider prescribe"))]
 
 
-def faq_fill(text):
-    call = f'call us at <a href="{tel(PHONE_VISIT)}">{PHONE_VISIT}</a>'
-    out = (text.replace("{START}", '<a href="start.html">Go to Book a visit</a>')
-               .replace("{PRICES}", 'Our self-pay rates are on <a href="index.html#prices">our home page</a>')
-               .replace("{PAY}", a(P['quickpay'], "Quick Pay"))
-               .replace("{CRISIS_ANSWER}", CRISIS_BOX["en"])
-               .replace("{CRISIS}", 'call or text <a href="tel:988">988</a>')
-               .replace("{HOURS}", hours_span()))
-    # {CALL} opens a sentence ("{CALL} and ...") or sits inside one ("please {CALL} to ...")
-    out = re.sub(r"(^|[.!?] )\{CALL\}", lambda m: m.group(1) + call[0].upper() + call[1:], out)
-    return out.replace("{CALL}", call)
+def faq_fill(text, lang="en"):
+    t = lambda en, sp: sp if lang == "es" else en
+    call = t("call us at", "llámenos al") + f' <a href="{tel(PHONE_VISIT)}">{PHONE_VISIT}</a>'
+    crisis = t("call or text", "llame o envíe un mensaje de texto al") + ' <a href="tel:988">988</a>'
+    out = (text.replace("{START}", t('<a href="start.html">Go to Book a visit</a>', '<a href="es/start/index.html">Vaya a Reservar una consulta</a>'))
+               .replace("{PRICES}", t('Our self-pay rates are on <a href="index.html#prices">our home page</a>',
+                                      'Nuestras tarifas de pago directo están en <a href="es/index.html#precios">nuestra página de inicio</a>'))
+               .replace("{PAY}", a(lp(lang, P["quickpay"]), "Quick Pay"))
+               .replace("{CRISIS_ANSWER}", CRISIS_BOX[lang])
+               .replace("{HOURS}", hours_span(lang)))
+    # {CALL} and {CRISIS} open a sentence ("{CALL} and ...") or sit inside one ("please {CALL} to ...")
+    for token, words in (("CALL", call), ("CRISIS", crisis)):
+        out = re.sub(r"(^|[.!?] )\{%s\}" % token, lambda m: m.group(1) + words[0].upper() + words[1:], out)
+        out = out.replace("{%s}" % token, words)
+    return out
 
 
-def plain(text):
-    return html.unescape(re.sub(r"<[^>]+>", "", faq_fill(text)))
+def plain(text, lang="en"):
+    return html.unescape(re.sub(r"<[^>]+>", "", faq_fill(text, lang)))
 
 
-def faq_page_items():
-    items = [qa for sec in PATIENT_FAQ for qa in sec["items"]]
-    return items + FAQ_GENERAL_KEEP + FAQ_SCHOOL
+def check_twins():
+    """The Spanish patient FAQ has the same topics and as many questions and links as the English one."""
+    for en, sp in zip(PATIENT_FAQ, PATIENT_FAQ_ES, strict=True):
+        same = en["id"] == sp["id"] and len(en["items"]) == len(sp["items"]) and ("intro" in en) == ("intro" in sp)
+        tokens = [n for n, ((_, x), (_, y)) in enumerate(zip(en["items"], sp["items"]), 1)
+                  if sorted(re.findall(r"\{\w+\}", x)) != sorted(re.findall(r"\{\w+\}", y))]
+        if not same or tokens:
+            raise SystemExit(f"patient_faq_es.py doesn't match patient_faq.py: topic {en['id']}, questions {tokens or 'missing or extra'}")
 
 
 def staff_note(key):
@@ -1492,62 +1510,79 @@ def staff_note(key):
     return f'<p class="staff-note"><b>Staff note:</b> {E(STAFF_NOTES[key])}</p>'
 
 
-def faq_rich(items):
+def faq_rich(items, lang="en"):
     """Like faq_html, but answers may carry links (our own strings from patient_faq.py)."""
-    return '<div class="faq">' + "".join(
-        f'<details><summary>{E(q)}</summary><p{"" if "<" in faq_fill(ans) else ed(faq_key(q), "FAQ answer: " + q, "long")}>{faq_fill(ans)}</p></details>' for q, ans in items) + "</div>"
+    out = []
+    for q, ans in items:
+        text = faq_fill(ans, lang)
+        out.append(f'<details><summary>{E(q)}</summary><p{"" if "<" in text else ed(faq_key(q), "FAQ answer: " + q, "long")}>{text}</p></details>')
+    return '<div class="faq">' + "".join(out) + "</div>"
 
 
-def faq(look):
+def faq(look, lang="en"):
+    """FAQ page, English and Spanish: crisis box, search, the 14 patient topics, then general and school questions."""
+    es = lang == "es"
+    t = lambda en, sp: sp if es else en
+    note = (lambda key: "") if es else staff_note      # staff notes are on the English page only
+    patient, general, school = (PATIENT_FAQ_ES, FAQ_GENERAL_ES, FAQ_SCHOOL_ES) if es else (PATIENT_FAQ, FAQ_GENERAL_KEEP, FAQ_SCHOOL)
     alt = ' class="alt"' if look in (2, 7) else (' class="white"' if look == 3 else "")
-    body = page_hero("Frequently asked questions", "Questions? We have answers.",
-                     f"Can't find yours? Call <a href=\"{tel(PHONE_VISIT)}\" style=\"font-weight:700\">{PHONE_VISIT}</a> ({hours_span()}) or email <a href=\"mailto:{EMAIL}\" style=\"font-weight:700\">{EMAIL}</a>.")
-    topics = [(s_["id"], s_["title"]) for s_ in PATIENT_FAQ] + [("about", "About ESE Telehealth"), ("school", "Sick visits at school")]
+    phone = f'<a href="{tel(PHONE_VISIT)}" style="font-weight:700">{PHONE_VISIT}</a>'
+    mail = f'<a href="mailto:{EMAIL}" style="font-weight:700">{EMAIL}</a>'
+    body = page_hero(t("Frequently asked questions", "Preguntas frecuentes"), t("Questions? We have answers.", "¿Preguntas? Tenemos respuestas."),
+                     t(f"Can't find yours? Call {phone} ({hours_span()}) or email {mail}.", f"¿No encuentra la suya? Llame al {phone} ({hours_span('es')}) o escriba a {mail}."))
+    about, sick = t("About ESE Telehealth", "Acerca de ESE Telehealth"), t("Sick visits at school", "Consultas en la escuela")
+    back = f'<a class="faq-back" href="#faqSearch">{t("Back to topics", "Volver a los temas")}</a>'
+    topics = [(s_["id"], s_["title"]) for s_ in patient] + [("about", about), ("school", sick)]
     body += f"""<section class="faq-top"><div class="wrap">
-<div class="crisis-box" role="note" aria-label="Crisis help">{CRISIS_BOX['en']}</div>
-{staff_note('page')}{staff_note('unanswered')}
-<div class="faq-tools"><label for="faqSearch">Search the questions</label><input id="faqSearch" type="search" placeholder="Try refill, copay, ADHD, school excuse" autocomplete="off"><p id="faqCount" class="faq-count" aria-live="polite"></p></div>
-<nav class="faq-topics" aria-label="Question topics"><ul>{''.join(f'<li><a href="#{i}">{E(t)}</a></li>' for i, t in topics)}</ul></nav>
+<div class="crisis-box" role="note" aria-label="{t('Crisis help', 'Ayuda en una crisis')}">{CRISIS_BOX[lang]}</div>
+{note('page')}{note('unanswered')}
+<div class="faq-tools"><label for="faqSearch">{t('Search the questions', 'Buscar en las preguntas')}</label><input id="faqSearch" type="search" placeholder="{t('Try refill, copay, ADHD, school excuse', 'Pruebe resurtido, copago, TDAH, justificante')}" autocomplete="off"><p id="faqCount" class="faq-count" aria-live="polite"></p></div>
+<nav class="faq-topics" aria-label="{t('Question topics', 'Temas de las preguntas')}"><ul>{''.join(f'<li><a href="#{i}">{E(name)}</a></li>' for i, name in topics)}</ul></nav>
 </div></section>"""
-    for n, sec in enumerate(PATIENT_FAQ):
+    for n, sec in enumerate(patient):
         cls = alt.replace('class="', 'class="faq-sec ') if (n % 2 and alt) else ' class="faq-sec"'
-        intro = f'<p class="faq-intro">{faq_fill(sec["intro"])}</p>' if sec.get("intro") else ""
-        body += f"""<section{cls} id="{sec['id']}"{help_attrs(sec['id'], sec['title'])}><div class="wrap split" style="align-items:start">
-<div><h2 class="faq-h">{E(sec['title'])}</h2>{intro}{staff_note(sec['id'])}<a class="faq-back" href="#faqSearch">Back to topics</a></div>
-{faq_rich(sec['items'])}
+        intro = f'<p class="faq-intro">{faq_fill(sec["intro"], lang)}</p>' if sec.get("intro") else ""
+        body += f"""<section{cls} id="{sec['id']}"{help_attrs(sec['id'], sec['title'], lang)}><div class="wrap split" style="align-items:start">
+<div><h2 class="faq-h">{E(sec['title'])}</h2>{intro}{note(sec['id'])}{back}</div>
+{faq_rich(sec['items'], lang)}
 </div></section>"""
-    body += f"""<section id="about" class="faq-sec"{help_attrs('about', 'About ESE Telehealth')}><div class="wrap split" style="align-items:start">
-<div><h2 class="faq-h">About ESE Telehealth</h2><a class="faq-back" href="#faqSearch">Back to topics</a></div>
-{faq_html(FAQ_GENERAL_KEEP)}
+    body += f"""<section id="about" class="faq-sec"{help_attrs('about', about, lang)}><div class="wrap split" style="align-items:start">
+<div><h2 class="faq-h">{about}</h2>{back}</div>
+{faq_html(general)}
 </div></section>
-<section{alt.replace('class="', 'class="faq-sec ') if alt else ' class="faq-sec"'} id="school"{help_attrs('school', 'Sick visits at school')}><div class="wrap split" style="align-items:start">
-<div><h2 class="faq-h">Sick visits at school</h2><p class="faq-intro">For parents and school staff at schools with an ESE Telehealth room.</p><a class="btn btn-ghost" href="schools.html">Telehealth for schools</a></div>
-{faq_html(FAQ_SCHOOL)}
+<section{alt.replace('class="', 'class="faq-sec ') if alt else ' class="faq-sec"'} id="school"{help_attrs('school', sick, lang)}><div class="wrap split" style="align-items:start">
+<div><h2 class="faq-h">{sick}</h2><p class="faq-intro">{t('For parents and school staff at schools with an ESE Telehealth room.', 'Para padres y personal de escuelas con un salón de ESE Telehealth.')}</p><a class="btn btn-ghost" href="{t('schools.html', 'es/schools/index.html')}">{t('Telehealth for schools', 'Telesalud para escuelas')}</a></div>
+{faq_html(school)}
 </div></section>
-<p id="faqNone" class="wrap faq-none" hidden>No questions match. Try another word, or call <a href="{tel(PHONE_VISIT)}">{PHONE_VISIT}</a>.</p>
-{cta_band('Ready to schedule your appointment?', 'Fill out our form and we will call you, usually in under 10 minutes.', ('start.html', 'Book a visit'))}
+<p id="faqNone" class="wrap faq-none" hidden>{t('No questions match. Try another word, or call', 'Ninguna pregunta coincide. Pruebe otra palabra o llame al')} <a href="{tel(PHONE_VISIT)}">{PHONE_VISIT}</a>.</p>
+{cta_band(t('Ready to schedule your appointment?', '¿Listo para programar su cita?'), t('Fill out our form and we will call you, usually in under 10 minutes.', 'Llene nuestro formulario y lo llamaremos, por lo general en menos de 10 minutos.'), (t('start.html', 'es/start/index.html'), t('Book a visit', 'Reservar una consulta')))}
 <script>
 (function () {{
   var box = document.getElementById("faqSearch"), count = document.getElementById("faqCount"), none = document.getElementById("faqNone");
   var secs = [].slice.call(document.querySelectorAll(".faq-sec"));
+  // Accents don't matter: "telefono" finds "teléfono"
+  function flat(s) {{ return s.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, ""); }}
   box.addEventListener("input", function () {{
-    var q = box.value.trim().toLowerCase(), shown = 0;
+    var q = flat(box.value.trim()), shown = 0;
     secs.forEach(function (sec) {{
       var any = false;
       [].forEach.call(sec.querySelectorAll("details"), function (d) {{
-        var hit = !q || d.textContent.toLowerCase().indexOf(q) > -1;
+        var hit = !q || flat(d.textContent).indexOf(q) > -1;
         d.hidden = !hit; d.open = !!q && hit;
         if (hit) {{ any = true; shown++; }}
       }});
       sec.hidden = !any;
     }});
     none.hidden = shown > 0;
-    count.textContent = q ? shown + (shown === 1 ? " question matches" : " questions match") : "";
+    count.textContent = q ? shown + (shown === 1 ? "{t(' question matches', ' pregunta coincide')}" : "{t(' questions match', ' preguntas coinciden')}") : "";
   }});
 }})();
 </script>"""
-    return page(look, "faq.html", "FAQ | ESE Telehealth", "Answers to patients' questions: new patients, insurance and billing, appointments, telehealth, evaluations, medication, refills, therapy, children and school, records, privacy and crisis help.", body,
-                faq=[(q, plain(ans)) for q, ans in faq_page_items()])
+    items = [(q, plain(ans, lang)) for sec in patient for q, ans in sec["items"]] + general + school
+    if es:
+        return page(look, "es/faq/index.html", "Preguntas frecuentes | ESE Telehealth",
+                    "Respuestas a las preguntas de los pacientes: pacientes nuevos, seguro y facturación, citas, telesalud, evaluaciones, medicamentos, resurtidos, terapia, niños y escuela, expedientes, privacidad y ayuda en una crisis.", body, lang="es", faq=items)
+    return page(look, "faq.html", "FAQ | ESE Telehealth", "Answers to patients' questions: new patients, insurance and billing, appointments, telehealth, evaluations, medication, refills, therapy, children and school, records, privacy and crisis help.", body, faq=items)
 
 
 def home_es(look):
@@ -1557,7 +1592,7 @@ def home_es(look):
     art = art.replace(">Call back</text>", ">Le llamamos</text>").replace(">under 10 min</text>", ">en menos de 10 min</text>")
     for a_, b_ in LOOKS[look].get("svg", {}).items():
         art = art.replace(a_, b_)
-    badges = (f'<div class="badges"><span>{icon("shield")}Cumple 100% con HIPAA</span><span>{icon("clock")}Atención en unas 2 horas</span><span>{icon("card")}Seguro o tarifa fija</span></div>'
+    badges = (f'<div class="badges"><span>{icon("shield")}Cumple 100% con HIPAA</span><span>{icon("clock")}Consultas por enfermedad en unas 2 horas</span><span>{icon("card")}Seguro o tarifa fija</span></div>'
               f'<p class="privacy">{PRIVACY_ES}</p>')
     steps = '<div class="grid g4 steps">' + "".join(
         f'<div class="step"><div class="n">{i}</div><h3>{E(t)}</h3><p>{E(d)}</p></div>' for i, (t, d) in enumerate(STEPS_ES, 1)) + "</div>"
@@ -1573,7 +1608,7 @@ def home_es(look):
         top = blend_hero(TAGLINE_ES, "Siéntase mejor, más rápido, desde cualquier lugar.",
                          "Vea por video a una enfermera practicante certificada desde su teléfono, tableta o computadora. $65 la primera consulta, $45 después, o el copago de su seguro.",
                          f'{a(P["es_visit"], "Completar formularios en español", "btn btn-primary")}<a class="btn btn-ghost" href="#precios">Ver precios</a>',
-                         ["Cumple 100% con HIPAA", "Atención en unas 2 horas", "Seguro o tarifa fija"], "Un estudiante en una consulta por video en una computadora portátil")
+                         ["Cumple 100% con HIPAA", "Consultas por enfermedad en unas 2 horas", "Seguro o tarifa fija"], "Un estudiante en una consulta por video en una computadora portátil")
     else:
         top = f"""<section class="hero"><div class="wrap split">
 <div><span class="chip">Atención médica virtual en Georgia</span><h1>Siéntase mejor, más rápido, <span class="u">desde cualquier lugar.</span></h1>
@@ -1804,7 +1839,7 @@ def about_page(look, lang="en"):
     body += f"""<section><div class="wrap split" style="align-items:start">
 <div><span class="chip">{t('Our care team', 'Nuestro equipo')}</span><h2 style="margin:14px 0 16px">{t('Real clinicians, one video call away.', 'Profesionales reales, a una videollamada de distancia.')}</h2>
 <p>{t('Visits are with board-certified nurse practitioners, supervised by physicians and governed by state medical board approved protocols. When a situation requires it, one of our medical doctors can be available.', 'Las consultas son con enfermeras practicantes certificadas, supervisadas por médicos y regidas por protocolos aprobados por la junta médica del estado. Cuando la situación lo requiere, uno de nuestros médicos puede estar disponible.')}</p>
-<p>{t('After you send our form, our team usually calls you back in under 10 minutes, and most patients are seen within about 2 hours. Prescriptions go to the local pharmacy you choose.', 'Después de enviar nuestro formulario, por lo general nuestro equipo lo llama en menos de 10 minutos, y la mayoría de los pacientes son atendidos en unas 2 horas. Las recetas se envían a la farmacia local que usted elija.')}</p></div>
+<p>{t('After you send our form, our team usually calls you back in under 10 minutes, and most sick visits are within about 2 hours. Most therapy and medication appointments can be scheduled within 24 to 48 hours. Prescriptions go to the local pharmacy you choose.', 'Después de enviar nuestro formulario, por lo general nuestro equipo lo llama en menos de 10 minutos, y la mayoría de las consultas por enfermedad son en unas 2 horas. La mayoría de las citas de terapia y de medicamentos se pueden programar en un plazo de 24 a 48 horas. Las recetas se envían a la farmacia local que usted elija.')}</p></div>
 <div class="panel"><h3 style="margin-bottom:14px">{t('Your privacy', 'Su privacidad')}</h3><p style="margin:0 0 10px">{t('Our platform is 100% HIPAA compliant.', 'Nuestra plataforma cumple 100% con HIPAA.')}</p><p class="privacy" style="margin:0">{PRIVACY_ES if es else PRIVACY}</p></div>
 </div></section>
 <section class="alt"><div class="wrap">
@@ -1850,8 +1885,20 @@ BIZ_FEATURES_ES = [
     ("kit", "Soporte en su sitio", "Instalamos periféricos en su sitio para ayudar a diagnosticar mejor a los pacientes, y le damos a su equipo el soporte técnico para manejarlos."),
     ("bell", "Notificaciones electrónicas", "Los pacientes reciben avisos cuando se programa una consulta, sobre recetas y seguimientos, y pueden hablar con una enfermera después del horario de trabajo."),
 ]
-FAQ_ES_SCHOOL_QS = {q for q, _ in FAQ_SCHOOL_ES}
-FAQ_ES_PAGE = [qa for qa in FAQ_ES if qa[0] not in FAQ_ES_SCHOOL_QS]
+# General questions on the Spanish FAQ page: the same ones, in the same order, as FAQ_GENERAL_KEEP.
+_ES = dict(FAQ_ES)
+FAQ_GENERAL_ES = [
+    ("¿Qué es la telesalud?", _ES["¿Qué es la telesalud?"]),
+    ("¿Por qué se usa la telesalud?", "Los horarios de trabajo, vivir en una zona rural y la falta de transporte dificultan recibir atención médica. La telesalud elimina esos obstáculos y reduce los viajes a las citas, para que los pacientes reciban atención más rápido. También es económica, rápida y flexible."),
+    *[(q, _ES[q]) for q in ("¿Cómo me inscribo en ESE Telehealth?", "¿Quién atiende al paciente?", "¿Cuánto cuesta?",
+                            "¿Puedo pagar con una cuenta de ahorros para la salud (HSA)?", "¿Qué necesito para mi consulta virtual?",
+                            "¿Se necesitan registros médicos en el momento de la consulta?", "Si tengo una pregunta sobre una consulta, ¿a quién llamo?")],
+    ("¿Cómo actualizo mi historial médico?", "Actualícelo en línea con la frecuencia que necesite, incluidos medicamentos, alergias y diagnósticos nuevos, igual que lo haría en cualquier consultorio médico."),
+    ("¿Cómo se mantienen seguros los registros médicos?", _ES["¿Cómo se mantienen seguros los registros médicos?"]),
+    ("¿Por qué es mejor la telesalud que ir al consultorio?", "Lo pueden atender de inmediato, en lugar de manejar hasta un consultorio sin cita. No se expone a otras enfermedades ni contagia la suya. En muchos casos también cuesta menos."),
+    ("¿Se requiere un examen anual en persona?", "Su proveedor de telesalud debe hacer esfuerzos diligentes para que un médico, un asistente médico (PA) o una enfermera de práctica avanzada (APRN) con licencia en Georgia lo examine en persona al menos una vez al año. Recomendamos que cada paciente haga seguimiento con su médico de atención primaria y con los especialistas que sean médicamente necesarios."),
+    ("¿Cómo se hace el seguimiento?", _ES["¿Cómo se hace el seguimiento?"]),
+]
 SUPPORT_FAQ_ES = [qa for qa in FAQ_ES if qa[0].startswith(("¿Cuánto cuesta", "¿Hay ayuda con los copagos", "¿Puedo pagar con una cuenta", "Si tengo una pregunta"))]
 
 
@@ -1989,32 +2036,13 @@ def es_support(look):
     return page(look, "es/support/index.html", "Ayuda y pagos | ESE Telehealth", "Ayuda las 24 horas por teléfono o correo, y pague una factura en línea con Quick Pay.", body, lang="es", faq=SUPPORT_FAQ_ES)
 
 
-def es_faq(look):
-    body = page_hero("Preguntas frecuentes", "¿Preguntas? Tenemos respuestas.",
-                     f"¿No encuentra la suya? Llame al <a href=\"{tel(PHONE_VISIT)}\" style=\"font-weight:700\">{PHONE_VISIT}</a> ({hours_span('es')}) o escriba a <a href=\"mailto:{EMAIL}\" style=\"font-weight:700\">{EMAIL}</a>.")
-    body += f"""<section class="faq-top"><div class="wrap">
-<div class="crisis-box" role="note" aria-label="Ayuda en una crisis">{CRISIS_BOX['es']}</div>
-</div></section>
-<section data-help-topic="Pacientes y familias" data-help-next="es/start/index.html|Reservar una consulta"><div class="wrap split" style="align-items:start">
-<div><h2 class="faq-h">Pacientes y familias</h2><p class="faq-intro">Precios, consultas, recetas y privacidad.</p></div>
-{faq_html(FAQ_ES_PAGE, open_first=True)}
-</div></section>
-<section data-help-topic="Consultas en la escuela" data-help-next="es/schools/index.html|Telesalud para escuelas"><div class="wrap split" style="align-items:start">
-<div><h2 class="faq-h">Consultas en la escuela</h2><p class="faq-intro">Para padres y personal de escuelas con un salón de ESE Telehealth.</p><a class="btn btn-ghost" href="es/schools/index.html">Telesalud para escuelas</a></div>
-{faq_html(FAQ_SCHOOL_ES)}
-</div></section>
-{cta_band('¿Listo para programar su cita?', 'Llene nuestro formulario y lo llamaremos, por lo general en menos de 10 minutos.', ('es/start/index.html', 'Reservar una consulta'))}"""
-    return page(look, "es/faq/index.html", "Preguntas frecuentes | ESE Telehealth",
-                "Respuestas para pacientes y padres: precios, consultas, recetas, privacidad y consultas en la escuela.", body, lang="es", faq=FAQ_ES_PAGE + FAQ_SCHOOL_ES)
-
-
 PAGES = {"index.html": home, "care.html": care, "schools.html": schools, "business.html": business,
          "start.html": start, "support.html": support, "faq.html": faq,
          P["about"]: lambda lk: about_page(lk), P["contact"]: lambda lk: contact_page(lk), P["demo"]: lambda lk: demo_page(lk),
          P["forms"]: lambda lk: forms_hub(lk),
          "es/index.html": home_es, "es/care/index.html": es_care, "es/schools/index.html": es_schools,
          "es/business/index.html": es_business, "es/start/index.html": es_start, "es/support/index.html": es_support,
-         "es/faq/index.html": es_faq,
+         "es/faq/index.html": lambda lk: faq(lk, "es"),
          "es/" + P["about"]: lambda lk: about_page(lk, "es"), "es/" + P["contact"]: lambda lk: contact_page(lk, "es"),
          "es/" + P["demo"]: lambda lk: demo_page(lk, "es"), "es/" + P["forms"]: lambda lk: forms_hub(lk, "es")}
 for _k in ("visit", "employee", "otherforms", "supportform", "quickpay"):
@@ -2107,8 +2135,8 @@ def llms_txt():
         "## Key facts",
         "- Price: $65 for the first visit, $45 for later visits, or the insurance copay (ESE Telehealth works with most major insurance plans and bills the insurance).",
         "- ESE has a copay assistance program that lowers out-of-pocket costs for patients who qualify.",
-        "- After the online form, our team calls back usually in under 10 minutes; most patients are seen within about 2 hours.",
-        "- Prescriptions go to the patient's chosen local pharmacy. No controlled substances from an electronic visit alone.",
+        "- After the online form, our team calls back usually in under 10 minutes; most sick visits are within about 2 hours, and most therapy and medication appointments can be scheduled within 24 to 48 hours.",
+        "- Prescriptions go to the patient's chosen local pharmacy. Controlled substances are prescribed only when the law, our practice policy and the provider's clinical judgment allow it.",
         "- 100% HIPAA-compliant platform. Works on a phone, tablet or computer. " + PRIVACY,
         f"- Phone {PHONE} (general), {PHONE_VISIT} (support and questions about a visit). Office hours {HOURS}. Fax {FAX}. Email {EMAIL}.",
         f"- Office: {OFFICE[0]}, {OFFICE[1]}, {OFFICE[2]} {OFFICE[3]}. Mail: {MAIL[0]}, {MAIL[1]}, {MAIL[2]} {MAIL[3]}.",
@@ -2136,6 +2164,7 @@ def llms_txt():
 
 def main():
     import datetime
+    check_twins()
     if OUT.exists():
         shutil.rmtree(OUT)
     assets = OUT / "assets"
