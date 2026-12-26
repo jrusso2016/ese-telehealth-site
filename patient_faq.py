@@ -9,7 +9,8 @@ Answers may hold a little HTML (links). These tokens are filled in by build.py:
   {PAY}     = link to Quick Pay
   {CRISIS}  = "call or text 988" as a phone link
 
-STAFF_NOTES are shown only while STAGING is True (yellow boxes for staff), never on the launched site.
+STAFF_NOTES are shown only while STAGING is True (boxes for staff), never on the launched site.
+The Spanish twin is patient_faq_es.py: change both together.
 Change wording here only with staff sign-off: these are the practice's answers, not marketing copy.
 """
 
@@ -24,7 +25,7 @@ PATIENT_FAQ = [
             ("How do I schedule my first appointment?",
              "{START} and fill out our new patient forms, or {CALL} and we will walk you through registration."),
             ("How soon can I be seen?",
-             "It depends on the provider and the service, but most appointments can be scheduled within 24 to 48 hours."),
+             "It depends on the provider and the service. Sick visits are typically within about 2 hours of our first call to you. Most therapy and medication appointments can be scheduled within 24 to 48 hours."),
             ("What ages do you treat?", "School-age children and adults."),
             ("What mental health conditions do you treat?",
              "Our services include treatment for anxiety, depression, ADHD, PTSD, mood disorders and other mental health conditions."),
@@ -386,7 +387,7 @@ STAFF_NOTES = {
     "page": "Staff review copy. These answers come from Kim and the front office (Dec 18). Each box like this lists what still needs a decision before launch. They disappear when the site goes live.",
     "billing": "Kim's answer said to see the list of insurance carriers on our website. The plan list goes in the editable part \"Insurance plans we take\" on the home page (Websites → Edit), from Randy's ESE Telehealth list (separate from ESE Mental Health's). Self-pay rates link to the $65 / $45 prices on the home page: confirm those are also the rates for therapy and medication visits.",
     "refills": "Kim's answer said \"our designated refill process.\" It says call the office for now: tell us if refills should go through the patient portal or the pharmacy instead.",
-    "controlled": "Check with Erin: the old FAQ (from today's esetelehealth.com) said providers can't prescribe controlled substances based only on an electronic visit. That answer has been taken off this page because these newer answers replace it. Confirm this section is what ESE wants to say. Until then the Spanish page and llms.txt still carry the old answer.",
+    "controlled": "Check with Erin: the old FAQ (from today's esetelehealth.com) said providers can't prescribe controlled substances based only on an electronic visit. That answer has been taken off this page because these newer answers replace it. The Spanish FAQ now gives the same answers. Confirm this section is what ESE wants to say.",
     "crisis": "The wording here is final (reviewed; Dec 23). Still needed: after-hours instructions, if ESE has any beyond 988 and 911.",
     "unanswered": "Not answered yet, so left off: the Patient Portal questions (log in, reset password, message my provider, refills or payments through the portal, response times, family access) and \"Do you offer payment plans?\"",
 }
